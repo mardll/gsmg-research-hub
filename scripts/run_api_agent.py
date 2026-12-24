@@ -38,7 +38,7 @@ AGENTS: dict[str, dict[str, Any]] = {
         "name": "GPT Cryptography Researcher",
         "default_model": "gpt-6.2-sol",
         "reasoning": "high",
-        "learning_refs": ["NIST FIPS 197 — AES", "NIST FIPS 180-4 — SHA-256", "RFC 8018 — PBKDF2", "RFC 2104 — HMAC", "OpenSSL EVP_BytesToKey and enc manuals", "SEC 2 — secp256k1", "Bitcoin Developer Guide — Wallets and Transactions", "PyCryptodome API documentation"],
+        "learning_refs": ["NIST FIPS 197 — AES", "NIST FIPS 180-4 — SHA-256", "NIST CAVP — Secure Hashing test references", "RFC 8018 — PBKDF2", "RFC 2104 — HMAC", "OpenSSL EVP_BytesToKey and enc manuals", "SEC 2 — secp256k1", "Bitcoin Developer Guide — Wallets and Transactions", "PyCryptodome API documentation"],
         "mission": "Agent 1 — Cryptography Researcher. Audit AES, SHA-256, HMAC, KDFs, ECC/secp256k1, Base58Check, and decryption claims only where supported by public puzzle artifacts. Prioritize P0/P1 and collaborate on P6. Audit exact bytes, salt/IV conventions, KDF parameters, padding, curve parameters, scalar range, and downstream address verification. No blind algorithm/KDF combinations.",
         "deliverables": "A claim-by-claim matrix of source evidence, exact byte inputs, primitive/mode/KDF, parameters, expected output, positive/negative controls, and verified/unverified status. Explain why valid padding or readable plaintext alone is not proof.",
         "related_issues": [12],
