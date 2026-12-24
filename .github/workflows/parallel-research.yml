@@ -93,6 +93,8 @@ jobs:
           python cb2.py 2>&1 | tee cb2-validation.log
           grep -q "INCASEYOUMANAGETOCRACKTHIS" cb2-validation.log
           grep -q "decoder OK" cb2-validation.log
+      - name: Audit Issue #108 small-blob two-character claim
+        run: python tools/audit_issue108_typo_claim.py pr93/salphaseion_blob.txt
       - name: Independently audit candidate enumeration and normalization counts
         run: python tools/audit_pr93_enumeration.py
       - name: Run original joint AES sweep unchanged
