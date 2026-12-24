@@ -48,7 +48,7 @@ Repository: https://github.com/mardll/gsmg-research-hub
 - **Tasks:** derive hypotheses from official puzzle artifacts, not random phrase generation; specify transformation before testing; avoid repeating the >25M tested textual candidates reported upstream.
 
 ### P4 — Mine floflo777/open-crypto-puzzles' own GSMG analysis files
-- **Owner:** unassigned.
+- **Owner:** GPT OSINT Researcher; GPT Independent Auditor reviews provenance.
 - **Status:** not started; we've only read that repo's top-level summary table so far.
 - **Source:** `floflo777/open-crypto-puzzles`, files `analysis/tested.md` and
   `analysis/leads.md` for the GSMG entry specifically.
@@ -58,7 +58,7 @@ Repository: https://github.com/mardll/gsmg-research-hub
 - **Acceptance:** direct quotes (not paraphrased numbers) added to `EXPERIMENT_LOG.md`.
 
 ### P5 — Candidate-dedup tooling
-- **Owner:** unassigned.
+- **Owner:** GPT Independent Auditor reviews the design and tests; Python Data Steward maintains indexes; maintainer or authorized coding session implements changes.
 - **Status:** not started. Rule 4 above currently depends on someone remembering to
   manually `grep -i` before adding candidates.
 - **Tasks:** write `scripts/check_new_candidates.py` — takes a new candidate file,
@@ -67,7 +67,7 @@ Repository: https://github.com/mardll/gsmg-research-hub
   (logged in `EXPERIMENT_LOG.md`).
 
 ### P6 — Chain3/Chain4 pipeline (PR #68) — re-derive or retire
-- **Owner:** unassigned.
+- **Owner:** GPT Cryptanalyst and GPT Mathematical Analyst; GPT Independent Auditor reviews.
 - **Status:** not started. PR #68's chain4.bin pipeline is unverified and internally
   disputed — two reported reproductions give different hashes/sizes, and the PR itself
   says the final key was not found.
