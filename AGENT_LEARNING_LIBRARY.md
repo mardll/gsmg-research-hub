@@ -30,7 +30,7 @@ Purpose: give each logical agent role a dependable set of references, a study se
 **Mission:** decompose work, manage dependencies, compare independent reports, resolve contradictions, and keep the project ledger consistent.
 
 **Core references**
-- [ACM Artifact Review and Badging](https://www.acm.org/publications/policies/artifact-review-badging) — a useful standard for asking whether artifacts are available and whether results were independently reproduced.
+- [ACM Artifact Review and Badging](https://www.acm.org/publications/policies/artifact-review-and-badging-current) — a useful standard for asking whether artifacts are available and whether results were independently reproduced.
 - [MIT Mathematics for Computer Science (6.042J)](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/) — logic, proofs, counting, probability, and careful distinction between definitions and conclusions.
 - [GitHub documentation: status checks](https://docs.github.com/en/pull-requests/reference/status-checks) — how required validations contribute to merge readiness.
 
@@ -114,7 +114,7 @@ Purpose: give each logical agent role a dependable set of references, a study se
 **Mission:** independently reproduce another agent's result and challenge assumptions, false positives, omitted search dimensions, and overstatements.
 
 **Core references**
-- [ACM Artifact Review and Badging](https://www.acm.org/publications/policies/artifact-review-badging) — emphasizes artifact availability and independent result reproduction.
+- [ACM Artifact Review and Badging](https://www.acm.org/publications/policies/artifact-review-and-badging-current) — emphasizes artifact availability and independent result reproduction.
 - [NIST FIPS 197](https://csrc.nist.gov/pubs/fips/197/final) and [RFC 8018](https://datatracker.ietf.org/doc/html/rfc8018) — primary standards for checking crypto details rather than relying on summaries.
 - [pytest documentation](https://docs.pytest.org/en/stable/) and [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) — systematic tests, edge cases, and minimized counterexamples.
 - [GitHub status checks](https://docs.github.com/en/pull-requests/reference/status-checks) — how validation results should be visible to reviewers.
