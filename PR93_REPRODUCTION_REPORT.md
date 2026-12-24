@@ -9,7 +9,7 @@ Scope: phase 3.2.2 decoder validation, source audit, and feasibility of reproduc
 ## Executive result
 
 - **Phase 3.2.2 VIC/straddling-checkerboard validation: reproduced.** The exact 149-digit sample, alphabet `FUBCDORA.LETHINGKYMVPS.JQZXW`, and escape digits 1/4 decode to the expected 91-character message beginning `INCASEYOUMANAGETOCRACK` and ending `NEEDFUNDSTOLIVE`.
-- **PR #93 joint attack: not yet runtime-reproduced.** The current execution environment does not have PyCryptodome (`Crypto.Cipher.AES`), so the script's AES oracle loop could not be run here. No claim is made that the 4,904 count or zero-hit result has been independently confirmed.
+- **PR #93 joint attack: executed in GitHub Actions on 2026-12-24.** The original `joint_attack.py` was run unchanged with PyCryptodome 3.23.0 against the exact pinned blob inputs. Its log reports `done. tested 4904 decode-forms against AES`; parsing the log yields 4,904 forms and 0 `[+++ SOLVED` hits. This reproduces the script's bounded run, not the entire possible puzzle search space.
 - **No private key or puzzle solution found.**
 
 ## Exact source artifacts inspected
@@ -56,7 +56,7 @@ Limitations / audit notes:
 2. The printable-plaintext test is only a candidate filter. Any hit must pass full downstream structure and address/key verification.
 3. The source code does not itself establish that the proposed VIC pipeline is the intended SalPhaseIon interpretation.
 4. `blueyellow_attack.py` contains a hard-coded Windows absolute path (`D:\\tmp\\gsmgio-5btc-puzzle\\ChatExport\\files\\cd.b64.txt`), so that script is not portable as committed. The joint attack uses relative blob paths but still needs to be run from a directory containing both files.
-5. PyCryptodome was unavailable in this review environment. Consequently, no actual AES loop, exact decode-form count, or zero-hit outcome is asserted here.
+5. The runtime check confirms the original script's own form count and no-hit output. It does not independently prove that every generated form is unique, that every plausible clue-grounded mapping is included, or that the printable/padding criterion is a valid final puzzle verifier.
 
 ## Next reproducibility steps
 
@@ -69,4 +69,14 @@ Limitations / audit notes:
 
 ## Current disposition
 
-**P0 partially complete.** The known VIC decoder test passes. The 4,904-form / zero-AES-hit claim remains unverified pending an environment with PyCryptodome. Keep the puzzle status unsolved.
+**P0 partially complete.** Both the known VIC vector and the original 4,904-form / zero-hit execution now pass on the pinned inputs in GitHub Actions. The search is finite and bounded; independent parameter-coverage review remains open. Keep the puzzle status unsolved.
+
+## Runtime reproduction — GitHub Actions
+
+- **Run:** [#51568727345](https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345)
+- **Runner:** Ubuntu 26.04, CPython 3.12.16, PyCryptodome 3.23.0.
+- **Input source:** exact PR head `2c97f4472bda49f983f3b2fb3da454e665d57e6e`; all four source/blob Git blob IDs were checked before execution.
+- **Known-vector step:** PASS; expected 91-character phase 3.2.2 plaintext and `decoder OK`.
+- **Original joint script:** PASS as a completed run; `decode_forms_tested=4904`, `reported_solved_hits=0`.
+- **Artifact:** [pr93-reproduction.zip](https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345/artifacts/17760766492), SHA-256 `bff72d3fb951466464be60980779d22e21cd0ad45892fe20ea01845ed3684837`.
+- **Scope limit:** confirms the bounded script's reported output only. It is not proof that alternative alphabets, mappings, escapes, transforms, or final-gate interpretations are impossible.
