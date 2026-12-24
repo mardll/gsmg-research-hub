@@ -108,8 +108,8 @@ jobs:
           print("decode_forms_tested =", count)
           print("reported_solved_hits =", hits)
           pathlib.Path("run-counts.txt").write_text(
-              "decode_forms_tested=" + count + "\\n" +
-              "reported_solved_hits=" + str(hits) + "\\n"
+              "decode_forms_tested=" + count + "\n" +
+              "reported_solved_hits=" + str(hits) + "\n"
           )
           PY
       - uses: actions/upload-artifact@v4
