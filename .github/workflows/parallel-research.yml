@@ -175,6 +175,11 @@ jobs:
           setup = pathlib.Path("OPENAI_AGENTS_SETUP.md").read_text()
           assert "OPENAI_API_KEY" in setup
           assert "DEEPSEEK_API_KEY" not in setup
+          assert "GEMINI_API_KEY" not in setup
+          assert "ANTHROPIC_API_KEY" not in setup
+          assert "deepseek" not in pathlib.Path(".github/workflows/api-agents.yml").read_text().lower()
+          assert "gemini" not in pathlib.Path(".github/workflows/api-agents.yml").read_text().lower()
+          assert "anthropic" not in pathlib.Path(".github/workflows/api-agents.yml").read_text().lower()
           print("OpenAI workflow: valid YAML; four agents configured")
           PY
 
