@@ -21,6 +21,8 @@ from collections import Counter
 from pathlib import Path
 
 from Crypto.Cipher import AES
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 
 B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 TARGET_ADDRESS = "1GSMG1JC9wtdSwfwApgj2xcmJPAwx7prBe"
@@ -160,37 +162,6 @@ def decrypt_blob(raw: bytes, password: bytes, digest: str) -> bytes | None:
     return unpad_pkcs7(padded)
 
 
-def point_add(left, right):
-    if left is None:
-        return right
-    if right is None:
-        return left
-    x1, y1 = left
-    x2, y2 = right
-    if x1 == x2 and (y1 + y2) % P == 0:
-        return None
-    if left == right:
-        if y1 == 0:
-            return None
-        slope = (3 * x1 * x1) * pow(2 * y1, -1, P) % P
-    else:
-        slope = (y2 - y1) * pow((x2 - x1) % P, -1, P) % P
-    x3 = (slope * slope - x1 - x2) % P
-    y3 = (slope * (x1 - x3) - y1) % P
-    return x3, y3
-
-
-def scalar_mult(scalar: int):
-    result = None
-    point = G
-    while scalar:
-        if scalar & 1:
-            result = point_add(result, point)
-        point = point_add(point, point)
-        scalar >>= 1
-    return result
-
-
 def b58encode_check(payload: bytes) -> str:
     checksum = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
     full = payload + checksum
@@ -204,20 +175,31 @@ def b58encode_check(payload: bytes) -> str:
 
 
 def address_for_scalar(raw_scalar: bytes) -> tuple[str, str] | None:
+    """Use OpenSSL-backed secp256k1 derivation for fast exact address checks."""
     if len(raw_scalar) != 32:
         return None
     scalar = int.from_bytes(raw_scalar, "big")
     if not 1 <= scalar < N:
         return None
-    x, y = scalar_mult(scalar)
-    pub_uncompressed = b"\x04" + x.to_bytes(32, "big") + y.to_bytes(32, "big")
-    pub_compressed = (b"\x02" if y % 2 == 0 else b"\x03") + x.to_bytes(32, "big")
-    results = []
-    for pub in (pub_uncompressed, pub_compressed):
+    try:
+        public_key = ec.derive_private_key(scalar, ec.SECP256K1()).public_key()
+        public_formats = (
+            public_key.public_bytes(
+                serialization.Encoding.X962,
+                serialization.PublicFormat.UncompressedPoint,
+            ),
+            public_key.public_bytes(
+                serialization.Encoding.X962,
+                serialization.PublicFormat.CompressedPoint,
+            ),
+        )
+    except ValueError:
+        return None
+    for pub in public_formats:
         h160 = hashlib.new("ripemd160", hashlib.sha256(pub).digest()).digest()
-        results.append(b58encode_check(b"\x00" + h160))
-    if TARGET_ADDRESS in results:
-        return raw_scalar.hex(), results[0] if results[0] == TARGET_ADDRESS else results[1]
+        address = b58encode_check(b"\\x00" + h160)
+        if address == TARGET_ADDRESS:
+            return raw_scalar.hex(), address
     return None
 
 
@@ -380,7 +362,7 @@ def main() -> int:
             "candidate_space": "Direct intermediate objects from all 43,680 FAED prefix-compatible keys: grouped sums, Vigenere plaintext, YIN-stripped text, alternating streams, raw XOR bytes, packed 5-bit bytes, full spiral and 20-symbol tail",
 
             "tail_count": 43680,
-            "candidate_types": sorted(generated_types_placeholder) if False else [
+            "candidate_types": [
                 "grouped_sums63", "vigenere_plain63", "post_yin60",
                 "stream_a30", "stream_b30", "xor_values_raw30",
                 "xor_values_packed5bit19", "full_spiral30", "tail20"
