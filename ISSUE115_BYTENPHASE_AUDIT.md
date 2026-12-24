@@ -137,6 +137,34 @@ The 1,389 padding-valid plaintexts were retained in the artifact and inspected f
 
 The 1,389 padding passes are consistent with random false positives in a 349,440-trial AES-CBC sweep; none has a plaintext structure that supports interpreting it as a hit. This is a bounded negative result for these exact tail/password/KDF/blob choices. It does not cover alternate encodings of the 100-bit remainder, other transforms, or other independent clues.
 
+## Expanded search including the full 30-symbol spiral
+
+The follow-up also tested the entire 30-symbol output for each compatible key, not just the 20-symbol tail. The candidate family therefore contains:
+
+- 43,680 distinct 20-symbol tails.
+- 43,680 corresponding distinct full outputs beginning `BYTENPHASE`.
+- 87,360 candidate texts total.
+
+Each candidate was tested against both public blobs using raw UTF-8 and SHA256-hex password forms under EVP-MD5 and EVP-SHA256. This produced **698,880 AES trials**.
+
+CI run [51533023667](https://github.com/mardll/gsmg-research-hub/actions/runs/51533023667) passed all four jobs. Its [complete audit artifact](https://github.com/mardll/gsmg-research-hub/actions/runs/51533023667/artifacts/17746610760) retains all 2,858 padding-valid records.
+
+| Measure | Result |
+|---|---:|
+| Candidate texts | 87,360 |
+| AES trials | 698,880 |
+| PKCS#7-valid outputs | 2,858 |
+| Padding-valid tails | 1,389 |
+| Padding-valid full spirals | 1,469 |
+| SalPhaseIon padding-valid | 1,444 |
+| Cosmic padding-valid | 1,414 |
+| Maximum printable fraction | 55.70% |
+| Outputs with at least 60% printable bytes | 0 |
+| Outputs meeting >85% printable screen | 0 |
+| Prize P2PKH address matches | 0 |
+
+The additional full-spiral results do not reveal a stronger lead. The highest printable fraction among all 2,858 outputs is 55.70%, well below both the 60% diagnostic threshold and the earlier PR #93 >85% screen. As before, padding validity alone is expected in random AES-CBC trials and is not evidence of a password.
+
 ## Disposition
 
 **Reproducible but unverified lead.** Preserve this derivation because the output prefix is a concrete result worth tracking. Do not treat `BYTENPHASE` or the default tail as a verified SalPhaseIon password. The next useful step is to find an independent puzzle clue that fixes the FAE handling, matrix geometry, and the remaining 20 symbols before expanding another AES candidate search.
