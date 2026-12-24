@@ -45,4 +45,4 @@ The existing parallel GitHub Actions run `51500809118` passed both local self-te
 
 ## Disposition
 
-P1 remains open pending CI validation of the proposed patch and broader differential tests. This finding is a correctness hardening item, not a new puzzle lead.
+P1 remains open pending CI validation of the proposed patch and broader differential tests. The repository workflow now includes pull-request triggers so this branch can be validated automatically. This finding is a correctness hardening item, not a new puzzle lead.
