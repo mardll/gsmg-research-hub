@@ -105,6 +105,7 @@ jobs:
       - name: Publish exact run counts
         if: always()
         working-directory: pr93
+        shell: bash
         run: |
           python - <<'PY'
           import pathlib, re
@@ -118,21 +119,22 @@ jobs:
           print("decode_forms_tested =", count)
           print("reported_solved_hits =", hits)
           pathlib.Path("run-counts.txt").write_text(
-              "decode_forms_tested=" + count + "\n" +
-              "reported_solved_hits=" + str(hits) + "\n"
+              "decode_forms_tested=" + count + "\\n" +
+              "reported_solved_hits=" + str(hits) + "\\n"
           )
+          PY
+          source run-counts.txt
           {
             echo "### PR #93 joint AES sweep"
             echo
-            echo "- Upstream script decode-forms tested: $count"
-            echo "- Reported AES screening hits: $hits"
-            if [ "$hits" -eq 0 ]; then
+            echo "- Upstream script decode-forms tested: $decode_forms_tested"
+            echo "- Reported AES screening hits: $reported_solved_hits"
+            if [ "$reported_solved_hits" -eq 0 ]; then
               echo "- Result: no candidate passed the script's PKCS#7 + printable-byte screen."
             else
               echo "- Result: at least one candidate needs full downstream verification; this is not a solved-key claim."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
