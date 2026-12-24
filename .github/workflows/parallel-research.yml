@@ -32,6 +32,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install pinned crypto dependency
+        run: python -m pip install --disable-pip-version-check "cryptography==45.0.3"
       - name: Record runtime
         run: |
           python --version
@@ -60,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           REF="2c97f4472bda49f983f3b2fb3da454e665d57e6"
-          BASE="https://raw.githubusercontent.com/halbgott29a/gsmgio-5btc-puzzle/$REF/_work"
+          BASE="https://raw.githubusercontent.com/puzzlehunt/gsmgio-5btc-puzzle/$REF/_work"
           mkdir -p pr93
           for file in cb2.py joint_attack.py salphaseion_blob.txt cosmic_blob.txt; do
             curl --fail --silent --show-error --location "$BASE/$file" -o "pr93/$file"
@@ -97,14 +99,17 @@ jobs:
           python - <<'PY'
           import pathlib, re
           p = pathlib.Path("joint_attack.log")
-          text = p.read_text(errors="replace") if p.exists() else ""
-          m = re.search(r"done\\. tested (\\d+) decode-forms", text)
-          hits = len(re.findall(r"\\[\\+\\+\\+ SOLVED", text))
-          print("decode_forms_tested =", m.group(1) if m else "NOT_REPORTED")
+          log = p.read_text(errors="replace") if p.exists() else ""
+          match = re.search(r"done[.] tested ([0-9]+) decode-forms", log)
+          hits = log.count("[+++ SOLVED")
+          if not match:
+              raise SystemExit("Could not parse test count; inspect the full log.")
+          count = match.group(1)
+          print("decode_forms_tested =", count)
           print("reported_solved_hits =", hits)
-          (pathlib.Path("run-counts.txt")).write_text(
-              f"decode_forms_tested={m.group(1) if m else 'NOT_REPORTED'}\\n"
-              f"reported_solved_hits={hits}\\n"
+          pathlib.Path("run-counts.txt").write_text(
+              "decode_forms_tested=" + count + "\\n" +
+              "reported_solved_hits=" + str(hits) + "\\n"
           )
           PY
       - uses: actions/upload-artifact@v4
