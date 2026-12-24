@@ -107,7 +107,8 @@ Ground rules:
 - A bounded negative result is not an exhaustive proof.
 - Do not claim a solution, private key, or prize unless the complete derivation is independently reproducible and the resulting public address matches the official target.
 - This API run is report-only. It must not claim to have modified repository files or executed local code.
-Return a useful Markdown report with an executive finding, evidence and citations, exact next experiments, checked/unchecked scope, and confidence/limitations.
+- Include a clearly labeled "Learning note" section: list the relevant Core sources actually consulted, exact section/concept used, how that concept affected the analysis, and any source that could not be accessed. Do not list a source as consulted unless it was actually opened or examined.
+Return a useful Markdown report with an executive finding, evidence and citations, exact next experiments, checked/unchecked scope, a Learning note, and confidence/limitations.
 """
 
 
