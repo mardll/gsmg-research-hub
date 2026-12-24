@@ -47,12 +47,12 @@ Two PRs there were checked in detail:
 (analysis/tested.md, analysis/leads.md) or independently re-derived cryptanalysis (like
 PR #93's method, if verified).
 
-## Open next steps (not yet done)
-- [ ] Pull PR #93's `joint_attack.py` + `cb2.py` and independently re-run against the
-      real SalPhaseIon blob to verify the "0 hits" claim ourselves rather than trusting it.
-- [ ] Identify and check the fork Naddiseo pointed contributors to (name not yet found).
-- [ ] Third door: no new construction ideas this session; still only the 6 in
-      `gsmg_third_door.py`.
+## Open next steps
+Superseded by **[AGENT_TASKS.md](./AGENT_TASKS.md)** (P0–P6) as of 2026-12-24 — that's
+now the live task board, with the fork already found (P2:
+https://github.com/Naddiseo/gsmgio-5btc-puzzle) by a concurrent session. Log new runs
+in **[EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md)**, not here — this file stays as
+narrative background/history, not an ongoing log.
 
 ## Files in this repo
 - `scripts/gsmg_lock_oracle.py` — tests a candidate password against the SalPhaseIon

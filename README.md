@@ -5,10 +5,12 @@ meant to let different AI sessions / tools pick up where a previous one left off
 of re-deriving everything from scratch each time.
 
 Read in this order:
-1. **[FINDINGS.md](./FINDINGS.md)** — current status, what's been tested, what's
-   ruled out.
-2. **[TASKS.md](./TASKS.md)** — the work queue: open, independently-startable tasks,
-   how to claim one, and how to log results so work doesn't get duplicated.
+1. **[FINDINGS.md](./FINDINGS.md)** — narrative status as of 2026-12-24: what's been
+   tested, what's ruled out, credibility notes on upstream sources.
+2. **[AGENT_TASKS.md](./AGENT_TASKS.md)** — the live work queue: open tasks (P0–P6),
+   suggested division of labour across agent types, and the claim protocol.
+3. **[EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md)** — append-only log, one entry per run;
+   use **[AGENT_REPORT_TEMPLATE.md](./AGENT_REPORT_TEMPLATE.md)** as the entry format.
 
 ## Layout
 - `scripts/` — oracle scripts that test a candidate password/phrase against the
@@ -22,4 +24,5 @@ Read in this order:
 - Verify before trusting: several upstream sources (see FINDINGS.md) contain
   unverified or disputed claims, including possible LLM-generated noise. Re-derive or
   re-run anything load-bearing rather than taking a claimed result at face value.
-- Log sessions in FINDINGS.md, don't just silently add to the wordlists.
+- Log every run in `EXPERIMENT_LOG.md` (not just successes) — see `AGENT_TASKS.md`'s
+  full ground rules for provenance/dedup/evidence-quality requirements.

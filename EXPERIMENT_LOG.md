@@ -20,6 +20,38 @@ Use one entry per distinct run. Do not replace old results.
 - **Outcome:** no puzzle solution; PR #93's 0-hit result remains **unreproduced** by this repository.
 - **Next:** P0 in `AGENT_TASKS.md`.
 
+## 2026-12-23 — New candidate batch from puzzlehunt/gsmgio-5btc-puzzle (0 hits)
+
+- **Agent / reviewer:** Claude (Sonnet 5, Claude.ai session).
+- **Commit SHA:** f870728 (scripts/wordlists as of initial commit).
+- **Question / hypothesis:** Do seven candidate passphrases surfaced from a web search
+  of `puzzlehunt/gsmgio-5btc-puzzle` issue #78 ("complete cryptographic data archive")
+  open the SalPhaseIon lock or the third door? Candidates: `jacquefresco`,
+  `giveitjustonesecond`, `heisenbergsuncertaintyprinciple`, `matrixsumlist`,
+  `thispassword`, `yourlastcommand`, `secondanswer`.
+- **Inputs and provenance:** web search result, NOT `floflo777/open-crypto-puzzles`.
+  Checked first against existing `wordlists/` content: `heisenbergsuncertaintyprinciple`,
+  `matrixsumlist`, `thispassword`, `yourlastcommand` were already present from a prior
+  session; `jacquefresco`, `giveitjustonesecond`, `secondanswer` were genuinely new.
+- **Exact command:**
+  `python3 scripts/gsmg_lock_oracle.py --stdin < wordlists/gsmg_new_candidates_2026-12-23.txt`
+  and the same with `scripts/gsmg_third_door.py --stdin`.
+- **Environment / dependencies:** Python 3.13, stdlib `cryptography` package (lock
+  oracle), no external deps for third_door.
+- **Self-tests:** both scripts' `--selftest` passed before the run.
+- **Search space / parameter values:** 25 lines in
+  `wordlists/gsmg_new_candidates_2026-12-23.txt` — the 7 base candidates plus case
+  variants (lower/Title/UPPER), space/underscore separators, and a few concatenations.
+- **Candidates or cases tested:** 25 against each of the two oracles (50 total attempts).
+- **Result:** 0 match on both the SalPhaseIon lock and the third door.
+- **Independent verification:** not yet done by a second agent.
+- **Limitations / what this does not prove:** only these 25 exact strings/separators
+  were tried; no stemming, translation, or transformation beyond case/separator
+  variants. Source credibility is low (see FINDINGS.md) — do not treat this as closing
+  off the underlying clue words, only these literal renderings of them.
+- **Artifacts / output paths:** `wordlists/gsmg_new_candidates_2026-12-23.txt`.
+- **Next action:** none pursued from this specific batch; superseded by P0–P6 above.
+
 ## Template
 
 ### YYYY-MM-DD — Short experiment name

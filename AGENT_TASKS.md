@@ -47,6 +47,36 @@ Repository: https://github.com/mardll/gsmg-research-hub
 - **Target:** `1NULY7DhzuNvSDtPkFzNo6oRTZQWBqXNE9`.
 - **Tasks:** derive hypotheses from official puzzle artifacts, not random phrase generation; specify transformation before testing; avoid repeating the >25M tested textual candidates reported upstream.
 
+### P4 — Mine floflo777/open-crypto-puzzles' own GSMG analysis files
+- **Owner:** unassigned.
+- **Status:** not started; we've only read that repo's top-level summary table so far.
+- **Source:** `floflo777/open-crypto-puzzles`, files `analysis/tested.md` and
+  `analysis/leads.md` for the GSMG entry specifically.
+- **Tasks:** read both files in full; extract (a) any candidate/lead explicitly marked
+  as not yet tried, (b) the exact scope of the claimed ">11,000 passwords / 40 readings"
+  and ">25M text candidates" so P0/P3 stop guessing at what's already ruled out.
+- **Acceptance:** direct quotes (not paraphrased numbers) added to `EXPERIMENT_LOG.md`.
+
+### P5 — Candidate-dedup tooling
+- **Owner:** unassigned.
+- **Status:** not started. Rule 4 above currently depends on someone remembering to
+  manually `grep -i` before adding candidates.
+- **Tasks:** write `scripts/check_new_candidates.py` — takes a new candidate file,
+  diffs it against everything already in `wordlists/`, prints only genuinely new lines.
+- **Acceptance:** script committed and used at least once on a real candidate batch
+  (logged in `EXPERIMENT_LOG.md`).
+
+### P6 — Chain3/Chain4 pipeline (PR #68) — re-derive or retire
+- **Owner:** unassigned.
+- **Status:** not started. PR #68's chain4.bin pipeline is unverified and internally
+  disputed — two reported reproductions give different hashes/sizes, and the PR itself
+  says the final key was not found.
+- **Tasks:** either independently re-derive it from Chain 1–3 outputs (the XOR mask,
+  the AES key construction) and settle which reproduction is right, or determine it's
+  not reconstructable from public information and say so plainly.
+- **Acceptance:** `EXPERIMENT_LOG.md` verdict: "re-derived, matches reproduction X" /
+  "re-derived, matches neither, here are our numbers" / "not reconstructable, here's why."
+
 ## Suggested division of labour
 
 - **ChatGPT:** cryptanalytic reasoning, independent validation, experiment design, and review of claims.
