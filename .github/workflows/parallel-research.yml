@@ -170,7 +170,7 @@ jobs:
           import yaml
 
           workflow = yaml.load(pathlib.Path(".github/workflows/api-agents.yml").read_text(), Loader=yaml.BaseLoader)
-          assert set(workflow["jobs"]) == {"crypto", "osint", "puzzle", "auditor"}
+          assert set(workflow["jobs"]) == {"crypto", "puzzle", "engineer", "reviewer", "osint", "math"}
           assert "workflow_dispatch" in workflow["on"]
           setup = pathlib.Path("OPENAI_AGENTS_SETUP.md").read_text()
           assert "OPENAI_API_KEY" in setup
