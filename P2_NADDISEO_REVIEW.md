@@ -79,9 +79,23 @@ The AES follow-up was broadened to include both the 20-symbol tail and its full 
 
 Result: 2,858 padding-valid outputs, max printable fraction 55.70%, none at or above 60%, none passing the >85% printable screen, and zero prize-address matches. See [CI run 51533023667](https://github.com/mardll/gsmg-research-hub/actions/runs/51533023667) and [artifact](https://github.com/mardll/gsmg-research-hub/actions/runs/51533023667/artifacts/17746610760).
 
+### Final Blob 322 and all direct FAED intermediates
+
+The latest run finally tested this FAED-derived family against the actual unresolved terminal blob, not just the SalPhaseIon and Cosmic side blobs. Blob 322 was extracted from the pinned Naddiseo `phase3.2.ipynb` (commit `9e61693404ef74e8e681598116d371924f399ffa`; notebook blob `b17a0c00a7d3fbfa5e01d3745f765cddec8b3953`). Its decoded SHA-256 matched `291dfd6f3e759ec2e272b35a00c24907da70c3e7a9291b4c13605c7b0b4f3de9`, with salt `b45a5e3d827593ca` and 80 ciphertext bytes.
+
+The expanded candidate family included 349,441 unique direct objects: grouped sums, the 63-letter Vigenère plaintext, the post-`YIN` text, both alternating streams, raw and packed 5-bit XOR values, the full 30-symbol spiral, and the 20-symbol tail. These were tested as raw and SHA256-hex passwords under EVP-MD5 and EVP-SHA256. The two spiral forms also faced the side blobs.
+
+- **Total:** 2,096,644 AES trials.
+- **Known-positive control:** raw five-token password + EVP-MD5 reproduced the 79-byte SalPhaseIon control plaintext and published SHA-256.
+- **PKCS#7-valid outputs:** 8,326 overall; 5,468 against Blob 322.
+- **Maximum printable fraction:** 58.23% overall and for Blob 322; 0 outputs at or above 60%, 0 at the >85% screen.
+- **Prize-address checks:** 0 matches, including WIF/hex encodings and sliding 32-byte windows in the short terminal plaintexts.
+
+The result is a bounded negative for these direct FAED outputs and exact KDF/password choices, not proof that every possible final-stage interpretation has been exhausted. All records are in [CI run 51535707779](https://github.com/mardll/gsmg-research-hub/actions/runs/51535707779) and [its artifact](https://github.com/mardll/gsmg-research-hub/actions/runs/51535707779/artifacts/17747872301). The four workflow jobs passed.
+
 ## Updated disposition
 
-The Naddiseo notebook sample and the new Issue #115 lead have now been recorded. No verified SalPhaseIon password, full AES plaintext structure, Third Door preimage, or prize private key has been found. Keep P2 open; the next useful step is to justify the exact FAED prefix/9-group/6×5 spiral from an independent puzzle clue, then decide whether the 20-symbol tail has a source-supported interpretation.
+The Naddiseo notebook sample and Issue #115 lead are now recorded. The FAED family and direct intermediates have been checked against the actual final Blob 322 with a positive AES control; no readable plaintext or prize key was found. Keep P2 open because the FAED transform is not independently justified and the creator's cipher/encryption/password recipe remains incomplete.
 
 ## What is not established
 
