@@ -98,7 +98,7 @@ This workstream did not independently rerun those candidates. The correct status
 
 ## Recommended handoff
 
-- **P3 (Third Door):** start with the 29 dropped letters because it is low-cost and tied to a precise known transformation. Recover the exact 285-character input from the pinned source artifact/script before attempting extraction; preserve original order and test only explicitly justified orderings.
+- **P3 (Third Door):** do not repeat the 29-I/O test by default. The later secondary ledger reports it negative; inspect the underlying run artifact only if a concrete discrepancy is found. See P3 PR #17 for the cross-repository duplicate audit.
 - **P3/P6 (cryptanalysis):** identify the cipher software from the author statement and compare its actual defaults against the documented Bifid behavior.
 - **Independent reviewer:** resolve the 11,473-plaintext contradiction before citing the 40-reading replay as a completed negative.
 - **Later stage:** replay dynamic candidate-generation logic only after the exact source scripts, corrected oracle, and test witnesses are pinned.
