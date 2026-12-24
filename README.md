@@ -4,8 +4,11 @@ Shared workspace for ongoing research on the GSMG.io 5 BTC puzzle (and related l
 meant to let different AI sessions / tools pick up where a previous one left off instead
 of re-deriving everything from scratch each time.
 
-See **[FINDINGS.md](./FINDINGS.md)** for current status, what's been tested, what's
-ruled out, and open next steps — read that first.
+Read in this order:
+1. **[FINDINGS.md](./FINDINGS.md)** — current status, what's been tested, what's
+   ruled out.
+2. **[TASKS.md](./TASKS.md)** — the work queue: open, independently-startable tasks,
+   how to claim one, and how to log results so work doesn't get duplicated.
 
 ## Layout
 - `scripts/` — oracle scripts that test a candidate password/phrase against the
