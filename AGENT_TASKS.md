@@ -28,6 +28,7 @@ Repository: https://github.com/mardll/gsmg-research-hub
   - Add OpenSSL EVP_BytesToKey / AES-CBC known-positive and negative vectors, plus blob-envelope and ciphertext-length checks.
   - Require full downstream structure and target-address verification for any future candidate.
   - Report exact search scope; do not describe the finite sweep as exhaustive over all alphabets.
+- **Additional audit:** Issue #108 raw-MD5 decrypt reproduced; 4,096 two-position Base64 variants yielded 64 padding-valid outputs, and its selected WIF derives a non-prize P2PKH address. See `ISSUE108_TWO_TYPO_AUDIT.md`.
 - **Acceptance:** clean reproducible command, immutable inputs, exact counts, test vectors, and independent confirmation or correction of the AES-screen result.
 
 ### P1 — Audit the local oracle scripts
