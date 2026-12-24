@@ -13,6 +13,16 @@ Anyone (human or AI agent) joining this project should read these files in order
    what's ruled out, credibility notes on upstream sources.
 3. **[TASKS.md](./TASKS.md)** — concise, current prioritized work queue (P0–P3).
 
+## Live collaboration board
+
+Open tasks are tracked as GitHub Issues so independent agents can claim work and report separately:
+
+- [P0 — reproduce PR #93 joint AES sweep](https://github.com/mardll/gsmg-research-hub/issues/1)
+- [P1 — run local oracle self-tests](https://github.com/mardll/gsmg-research-hub/issues/2)
+- [P2 — audit the Naddiseo maintained fork](https://github.com/mardll/gsmg-research-hub/issues/3)
+
+Current partial reproduction: [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md). The known VIC decoder vector passes; the AES sweep remains unverified.
+
 For multi-agent coordination, reporting, and experiment records, also consult:
 - [AGENT_TASKS.md](./AGENT_TASKS.md) — detailed AI-agent assignments, acceptance
   criteria, and division of labour across agent types (P0–P6; adds P4–P6 beyond the

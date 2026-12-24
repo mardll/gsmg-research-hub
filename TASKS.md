@@ -8,13 +8,13 @@ first. Detailed agent ownership and acceptance criteria are in [AGENT_TASKS.md](
 
 ## Priority 0 — Independently reproduce PR #93
 
-- [ ] Obtain the exact source files and input blobs from [PR #93](https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93).
-- [ ] Re-run the phase 3.2.2 checkerboard validation from a clean environment.
-- [ ] Reproduce or correct the reported 4,904 decode-form / zero-hit result.
+- [x] Obtain exact source files and input blobs from [PR #93](https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93); record blob hashes in [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
+- [x] Independently reproduce the phase 3.2.2 checkerboard known-vector output (91 characters; see report).
+- [ ] Reproduce or correct the reported 4,904 decode-form / zero-hit result (blocked: PyCryptodome unavailable in this runtime).
 - [ ] Audit candidate enumeration, parameter coverage, duplicate handling, and AES verification.
 - [ ] Verify any candidate through the complete downstream derivation, not merely printable AES plaintext.
 
-**Status:** Static source inspection started; runtime reproduction not yet performed.
+**Status:** Partial. Known-vector decoder test passes; joint AES sweep remains unverified. See [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
 
 ## Priority 1 — Validate local oracle scripts
 
@@ -31,7 +31,7 @@ first. Detailed agent ownership and acceptance criteria are in [AGENT_TASKS.md](
 - [ ] Compare its tested-candidate records and methods against the sources already represented in this repository.
 - [ ] Report only new, attributable leads; avoid repeating previously tested candidates.
 
-**Status:** Lead identified; fork not yet audited.
+**Status:** Initial README audit completed. Maintained fork explicitly warns against unverified/LLM-generated claims and says Cosmic Duality remains unsolved; full notebook/artifact comparison still pending.
 
 ## Priority 3 — Develop new Third Door hypotheses
 

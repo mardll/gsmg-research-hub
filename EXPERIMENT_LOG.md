@@ -52,6 +52,19 @@ Use one entry per distinct run. Do not replace old results.
 - **Artifacts / output paths:** `wordlists/gsmg_new_candidates_2026-12-23.txt`.
 - **Next action:** none pursued from this specific batch; superseded by P0–P6 above.
 
+## 2026-12-24 — PR #93 independent reproduction (partial)
+
+- **Reviewer:** ChatGPT.
+- **Exact PR head:** `2c97f4472bda49f983f3b2fb3da454e665d57e6e`.
+- **Fetched source hashes:** `cb2.py` = `cbf24a9b5e14e59a28621576e00cbaa17edbe2a4`; `joint_attack.py` = `615bb7ef0dd0e6a922ffdb990bfa8fac53b36802`; SalPhaseIon blob = `67163fb3c398f3b854a06c2dc656bdeb09054561`; Cosmic blob = `88296e78fdb03da5e55a97690bd4ac0fe756a396`.
+- **Reproduction A:** Independently executed the same decoder construction and parsing logic from `cb2.py` on its exact 149-digit known Phase 3.2.2 sample, alphabet `FUBCDORA.LETHINGKYMVPS.JQZXW`, escapes 1/4. Output exactly: `INCASEYOUMANAGETOCRACKTHISTHEPRIVATEKEYSBELONGTOHALFANDBETTERHALFANDTHEYALSONEEDFUNDSTOLIVE` (91 chars). PASS.
+- **Reproduction B:** Joint AES sweep not run. Python environment lacks `Crypto.Cipher.AES` / PyCryptodome. Do not claim the reported 4,904 decode-forms / 0-hit result is reproduced.
+- **Audit:** `joint_attack.py` is a bounded enumeration (16 keyword/seed alphabets, two a–i mappings, three fixed escape pairs, three transposition variants, three over-encryption choices, six normalizations, and two AES passphrase forms). This cannot establish impossibility outside that search space. PKCS#7 + printable-byte threshold is a screening filter, not final puzzle verification.
+- **Portability note:** `blueyellow_attack.py` includes a hard-coded Windows path; not portable without editing.
+- **Environment:** no PyCryptodome; no AES runtime test. No private key found.
+- **Full report:** [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
+- **Next:** install/declare PyCryptodome in a clean environment, run the joint script with exact blob hashes, verify unique-form counts, and then run the two local oracle self-tests.
+
 ## Template
 
 ### YYYY-MM-DD — Short experiment name

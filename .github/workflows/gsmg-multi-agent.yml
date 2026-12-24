@@ -1,0 +1,75 @@
+name: GSMG multi-agent worker
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: read
+  id-token: write
+
+# One independent run per issue; different issues can run concurrently.
+concurrency:
+  group: gsmg-agent-issue-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    # Issue comments require an explicit @claude request from a trusted
+    # repository collaborator. Label-triggered starts are owner-only.
+    if: >-
+      (github.event_name == 'issue_comment' &&
+       contains(github.event.comment.body, '@claude') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+      ||
+      (github.event_name == 'issues' &&
+       github.event.action == 'labeled' &&
+       github.event.label.name == 'ai-agent' &&
+       github.event.sender.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check Claude authentication configuration (never print credentials)
+        shell: bash
+        env:
+          HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          HAS_FEDERATION_RULE: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID != '' }}
+          HAS_ORGANIZATION: ${{ vars.ANTHROPIC_ORGANIZATION_ID != '' }}
+        run: |
+          if [[ "$HAS_API_KEY" == "true" || "$HAS_OAUTH_TOKEN" == "true" ]]; then
+            echo "Claude static authentication is configured."
+          elif [[ "$HAS_FEDERATION_RULE" == "true" && "$HAS_ORGANIZATION" == "true" ]]; then
+            echo "Claude Workload Identity Federation configuration is present."
+          else
+            echo "::error::Claude authentication is not configured. Add repository secret ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, or configure repository variables ANTHROPIC_FEDERATION_RULE_ID and ANTHROPIC_ORGANIZATION_ID (plus optional service-account/workspace IDs). Do not put credentials in issue comments or commit them."
+            exit 1
+          fi
+      - name: Run Claude Code on the assigned research task
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          anthropic_oidc_audience: ${{ vars.ANTHROPIC_OIDC_AUDIENCE }}
+          trigger_phrase: "@claude"
+          label_trigger: "ai-agent"
+          prompt: |
+            You are a research worker in the GSMG.IO public Bitcoin puzzle research repository.
+            Read README.md, FINDINGS.md, TASKS.md, AGENT_TASKS.md, and AGENT_REPORT_TEMPLATE.md first.
+            Work only on the specific issue that triggered this run. Do not duplicate another open task.
+            Use reproducible experiments, document exact commands, inputs, outputs, limitations,
+            and hashes where useful. Never claim a key or solution without independently verifiable
+            evidence. Do not access or target wallets, accounts, or funds outside the intentionally
+            published puzzle. Do not expose secrets. Work on a separate branch and open a pull
+            request for review; never merge your own pull request.
+          claude_args: |
+            --max-turns 12
