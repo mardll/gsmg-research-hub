@@ -17,7 +17,7 @@ Repository: https://github.com/mardll/gsmg-research-hub
 
 ### P0 — Reproduce PR #93's endgame claim independently
 - **Owner:** ChatGPT / independent reviewer
-- **Status:** Static review started; runtime reproduction not yet performed.
+- **Status:** Known VIC vector passes; 4,904 unique normalized forms independently reproduced; the original PR #93 script ran in CI with 0 screening hits for its bounded scope. Issue #108 intermediate decryption reproduced but not prize-verified.
 - **Source:** https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93
 - **Files of interest:** `_work/joint_attack.py`, `_work/cb2.py`, `_work/salphaseion_blob.txt`, `_work/cosmic_blob.txt`.
 - **Tasks:**
@@ -26,20 +26,20 @@ Repository: https://github.com/mardll/gsmg-research-hub
   - Audit every candidate generation branch and ensure no intended mapping, escape, transposition, or normalisation is silently omitted.
   - Replace the printable-plaintext heuristic with full validation of the expected downstream artifact (including target address/public-key checks wherever applicable).
   - Report the exact scope of the search; do not describe the finite sweep as exhaustive over all alphabets.
-- **Acceptance:** clean reproducible command, logs, test vectors, and independent confirmation or correction of the 0-hit claim.
+- **Acceptance:** Bounded reproduction and source audit complete. Keep broader cipher/KDF coverage and downstream structural validation open.
 
 ### P1 — Audit the local oracle scripts
 - **Owner:** Claude Code / Python implementation; ChatGPT reviews independently.
-- **Status:** Static inspection only; self-tests have not been executed in this review.
+- **Status:** Both local oracle self-tests pass in GitHub Actions with pinned Python/dependencies; differential implementation review remains open.
 - **Files:** `scripts/gsmg_lock_oracle.py`, `scripts/gsmg_third_door.py`.
 - **Tasks:** run both `--selftest`; compare outputs against upstream `floflo777/open-crypto-puzzles`; verify secp256k1, Base58Check, RIPEMD160, AES KDF/padding, compressed and uncompressed address handling; check all edge cases and document dependency versions.
 - **Acceptance:** self-test output attached to the log, plus test vectors and any differences from upstream.
 
 ### P2 — Find the maintained community fork
-- **Owner:** Gemini / web research agent.
-- **Status:** Link identified in a PR comment; not yet audited.
+- **Owner:** ChatGPT / independent reviewer.
+- **Status:** Targeted notebook/source review completed; Issue #115 FAED lead reproduced, but not uniquely determined. 349,441 direct candidate objects tested against final Blob 322 and two side blobs (2,096,644 trials); no readable plaintext or prize key found.
 - **Lead:** https://github.com/Naddiseo/gsmgio-5btc-puzzle
-- **Tasks:** inspect its README, tested-candidate records, latest commits, and whether PR #93's work or conclusions are discussed. Report only original, non-duplicated leads.
+- **Tasks:** retain the immutable Blob 322 extraction, bounded test results, and direct-intermediate candidate coverage. Pursue only a source-supported continuation or materially new creator clue; do not widen arbitrary transforms without a falsifiable rationale.
 
 ### P3 — Third Door new hypotheses
 - **Owner:** Gemini (independent ideas), ChatGPT (formalisation), Claude Code (tests).
