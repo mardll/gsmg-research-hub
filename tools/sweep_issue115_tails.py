@@ -158,15 +158,39 @@ def address_for_scalar(raw_scalar: bytes) -> tuple[str, str] | None:
     return None
 
 
-def scan_private_key_windows(plaintext: bytes) -> list[dict[str, str]]:
+def b58decode_check(value: bytes) -> bytes | None:
+    try:
+        text_value = value.decode("ascii")
+        number = 0
+        for char in text_value:
+            number = number * 58 + B58.index(char)
+        zeros = len(text_value) - len(text_value.lstrip("1"))
+        raw = (number.to_bytes((number.bit_length() + 7) // 8, "big") if number else b"")
+        raw = b"\\x00" * zeros + raw
+        if len(raw) < 5:
+            return None
+        if hashlib.sha256(hashlib.sha256(raw[:-4]).digest()).digest()[:4] != raw[-4:]:
+            return None
+        return raw[:-4]
+    except (UnicodeDecodeError, ValueError):
+        return None
+
+
+def scan_private_key_windows(plaintext: bytes, blob_name: str) -> list[dict[str, str]]:
     found = []
     seen: set[str] = set()
-    for offset in range(max(0, len(plaintext) - 31)):
-        scalar = plaintext[offset:offset + 32]
-        match = address_for_scalar(scalar)
-        if match and match[0] not in seen:
-            seen.add(match[0])
-            found.append({"source": f"raw32@{offset}", "private_hex": match[0], "address": match[1]})
+
+    # Only test aligned 32-byte fields in the short 96-byte SalPhaseIon envelope.
+    # Scanning every sliding window through every random padding false-positive
+    # would cause millions of needless elliptic-curve multiplications.
+    if blob_name == "salphaseion" and len(plaintext) <= 256:
+        for offset in range(0, len(plaintext) - 31, 32):
+            scalar = plaintext[offset:offset + 32]
+            hit = address_for_scalar(scalar)
+            if hit and hit[0] not in seen:
+                seen.add(hit[0])
+                found.append({"source": f"raw32@{offset}", "private_hex": hit[0], "address": hit[1]})
+
     for match in re.finditer(rb"(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])", plaintext):
         try:
             scalar = bytes.fromhex(match.group().decode("ascii"))
@@ -176,6 +200,17 @@ def scan_private_key_windows(plaintext: bytes) -> list[dict[str, str]]:
         if hit and hit[0] not in seen:
             seen.add(hit[0])
             found.append({"source": f"hex64@{match.start()}", "private_hex": hit[0], "address": hit[1]})
+
+    # Also recognize a complete Base58Check WIF explicitly; do not brute-force
+    # arbitrary binary offsets as possible WIF substrings.
+    for match in re.finditer(rb"(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{51,52}(?![1-9A-HJ-NP-Za-km-z])", plaintext):
+        decoded = b58decode_check(match.group())
+        if decoded and len(decoded) in (33, 34) and decoded[0] == 0x80:
+            scalar = decoded[1:33]
+            hit = address_for_scalar(scalar)
+            if hit and hit[0] not in seen:
+                seen.add(hit[0])
+                found.append({"source": f"WIF@{match.start()}", "private_hex": hit[0], "address": hit[1]})
     return found
 
 
@@ -222,7 +257,7 @@ def main() -> int:
                     digest_hex = hashlib.sha256(plaintext).hexdigest()
                     unique_plaintext_hashes.add(digest_hex)
                     printable = sum(32 <= byte <= 126 or byte in (9, 10, 13) for byte in plaintext) / max(1, len(plaintext))
-                    key_hits = scan_private_key_windows(plaintext)
+                    key_hits = scan_private_key_windows(plaintext, blob_name)
                     record = {
                         "tail": tail,
                         "blob": blob_name,
