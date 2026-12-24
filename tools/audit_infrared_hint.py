@@ -127,7 +127,7 @@ def decode_qr_candidates(rgb: np.ndarray) -> tuple[list[dict], dict]:
     views = candidate_views(rgb)
 
     for view_name, channel in views.items():
-        for variant_name, matrix in variants_for_qr(channel):
+        for variant_name, matrix in variants_for_qr(channel).items():
             for rotation in (0, 90, 180, 270):
                 rotated = np.ascontiguousarray(np.rot90(matrix, k=rotation // 90))
                 for scale in (1, 2):
