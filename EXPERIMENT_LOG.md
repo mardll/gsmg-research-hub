@@ -41,3 +41,16 @@ Use one entry per distinct run. Do not replace old results.
 - **Limitations / what this does not prove:**
 - **Artifacts / output paths:**
 - **Next action:**
+
+
+## 2026-12-24 — PR #93 bounded AES screen result confirmed
+
+- **Reviewer:** ChatGPT.
+- **CI run:** [51528701555](https://github.com/mardll/gsmg-research-hub/actions/runs/51528701555).
+- **Pinned source:** puzzlehunt/gsmgio-5btc-puzzle commit 2c97f4472bda49f983f3b2fb3da454e665d57e6e; joint_attack.py Git blob 615bb7ef0dd0e6a922ffdb990bfa8fac53b36802.
+- **Environment:** Python 3.12; PyCryptodome 3.23.0.
+- **Validation:** independent enumeration audit passed; 1,440 decoder outputs and 4,904 unique normalized forms. Original joint_attack.py ran unmodified and printed: `done. tested 4904 decode-forms against AES. (no SOLVED line above = no hit)`.
+- **Count parser:** `decode_forms_tested = 4904`; `reported_solved_hits = 0`.
+- **Result:** zero candidates passed the source script's combined AES-CBC / PKCS#7 / >85%-printable screening heuristic for this finite search space.
+- **Limitations:** not exhaustive across other mappings, alphabets, escapes, transforms, KDF digests, AES modes, password forms, or the complete multi-stage endgame. A screen hit is not a solution until plaintext structure and the official puzzle target address validate.
+- **Outcome:** bounded PR #93 reproduction complete; no key or solution found.
