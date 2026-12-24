@@ -12,11 +12,11 @@ first. Detailed agent ownership and acceptance criteria are in [AGENT_TASKS.md](
 - [x] Reproduce the Phase 3.2.2 checkerboard known-vector output (91 characters).
 - [x] Run the original joint AES script unchanged in a clean Python 3.12 / PyCryptodome 3.23.0 GitHub Actions job.
 - [x] Independently reproduce candidate enumeration and normalization counts: 1,440 decoded outputs; 4,904 unique normalized forms; zero duplicates.
-- [ ] Read and record the explicit AES screening-hit count from the updated CI job summary.
+- [x] Read and record the explicit AES screening-hit count: 0 screening hits across 4,904 normalized forms in run 51528701555.
 - [ ] Add independent OpenSSL EVP_BytesToKey / AES-CBC known-vector tests and defensive blob-envelope validation.
 - [ ] Verify any future candidate through the complete downstream derivation and published target address.
 
-**Status:** Partial. Execution and form counts are reproduced; the current report deliberately does not infer the AES hit count from job success alone. See [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
+**Status:** Partial. The exact bounded run is reproduced: 4,904 unique normalized forms, zero AES screening hits, and the known VIC vector passes. Broader KDF/AES tests and interpretations remain open. See [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
 
 ## Priority 1 — Validate local oracle scripts
 
