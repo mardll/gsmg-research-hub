@@ -17,14 +17,14 @@ Repository: https://github.com/mardll/gsmg-research-hub
 
 ### P0 — Reproduce PR #93's endgame claim independently
 - **Owner:** ChatGPT / independent reviewer
-- **Status:** Known-vector test and original CI execution pass; independent 1,440-output / 4,904-unique-form count audit added. Explicit AES-screen hit count still needs review from visible workflow summary.
+- **Status:** Known-vector test and original CI execution pass; independent 1,440-output / 4,904-unique-form count audit added. The pinned bounded sweep has completed: 4,904 unique normalized forms; the original AES screen reported 0 hits in CI run 51528701555. Further KDF/transform coverage and full downstream verification remain open.
 - **Source:** https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93
 - **Pinned source commit:** 2c97f4472bda49f983f3b2fb3da454e665d57e6e
 - **Files of interest:** _work/joint_attack.py, _work/cb2.py, _work/salphaseion_blob.txt, _work/cosmic_blob.txt.
 - **Tasks:**
   - Re-run the Phase 3.2.2 checkerboard validation from an immutable source checkout.
   - Keep an independently reproducible candidate/normalization count; do not conflate candidate outputs with normalized text forms.
-  - Verify the exact AES screening-hit count from the CI job summary.
+  - Preserve the exact run result: 4,904 unique forms; 0 AES-screen hits in run 51528701555. Do not generalize this to untested interpretations.
   - Add OpenSSL EVP_BytesToKey / AES-CBC known-positive and negative vectors, plus blob-envelope and ciphertext-length checks.
   - Require full downstream structure and target-address verification for any future candidate.
   - Report exact search scope; do not describe the finite sweep as exhaustive over all alphabets.
