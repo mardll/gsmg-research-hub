@@ -131,7 +131,7 @@ def scalar_mult(scalar: int):
 def b58encode_check(payload: bytes) -> str:
     checksum = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
     full = payload + checksum
-    zeros = len(full) - len(full.lstrip(b"\\x00"))
+    zeros = len(full) - len(full.lstrip(b"\x00"))
     number = int.from_bytes(full, "big")
     encoded = ""
     while number:
@@ -147,12 +147,12 @@ def address_for_scalar(raw_scalar: bytes) -> tuple[str, str] | None:
     if not 1 <= scalar < N:
         return None
     x, y = scalar_mult(scalar)
-    pub_uncompressed = b"\\x04" + x.to_bytes(32, "big") + y.to_bytes(32, "big")
-    pub_compressed = (b"\\x02" if y % 2 == 0 else b"\\x03") + x.to_bytes(32, "big")
+    pub_uncompressed = b"\x04" + x.to_bytes(32, "big") + y.to_bytes(32, "big")
+    pub_compressed = (b"\x02" if y % 2 == 0 else b"\x03") + x.to_bytes(32, "big")
     results = []
     for pub in (pub_uncompressed, pub_compressed):
         h160 = hashlib.new("ripemd160", hashlib.sha256(pub).digest()).digest()
-        results.append(b58encode_check(b"\\x00" + h160))
+        results.append(b58encode_check(b"\x00" + h160))
     if TARGET_ADDRESS in results:
         return raw_scalar.hex(), results[0] if results[0] == TARGET_ADDRESS else results[1]
     return None
@@ -272,7 +272,7 @@ def main() -> int:
             "multi-stage transforms or other password constructions."
         ),
     }
-    args.output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
         "candidate_count": len(tails),
         "trials": total_trials,
