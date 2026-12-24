@@ -37,7 +37,7 @@ Repository: https://github.com/mardll/gsmg-research-hub
 
 ### P2 — Find the maintained community fork
 - **Owner:** Gemini / web research agent.
-- **Status:** Automated inventory of 17 selected files completed; artifact produced. Manual source synthesis and lead deduplication remain open.
+- **Status:** Automated inventory (17 selected files, tree not truncated) and focused review of four unverified notes completed. Yellow/Blue count is a restatement of the URL LSB; 1141 hypothesis reports no result; EO11110 remains speculative; fefefe parity only explains a community remark. No new oracle candidate produced. Full notebook-by-notebook reproduction remains open.
 - **Lead:** https://github.com/Naddiseo/gsmgio-5btc-puzzle
 - **Tasks:** inspect its README, tested-candidate records, latest commits, and whether PR #93's work or conclusions are discussed. Report only original, non-duplicated leads.
 
