@@ -1,0 +1,161 @@
+name: GSMG parallel research
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+  push:
+    branches: [main, automation/parallel-research-workflow]
+    paths:
+      - "scripts/**"
+      - "wordlists/**"
+      - "tools/audit_naddiseo_fork.py"
+      - ".github/workflows/parallel-research.yml"
+      - "TASKS.md"
+      - "FINDINGS.md"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: gsmg-parallel-research-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  oracle-selftests:
+    name: P1 - Local oracle self-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record runtime
+        run: |
+          python --version
+          python -c "import cryptography; print('cryptography', cryptography.__version__)"
+          python -c "import hashlib; print('RIPEMD160 available:', 'ripemd160' in hashlib.algorithms_available)"
+      - name: Run SalPhaseIon oracle self-test
+        run: python scripts/gsmg_lock_oracle.py --selftest
+      - name: Run Third Door oracle self-test
+        run: python scripts/gsmg_third_door.py --selftest
+
+  pr93-reproduction:
+    name: P0 - PR #93 VIC and joint AES reproduction
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned PR dependency
+        run: |
+          python -m pip install --disable-pip-version-check "pycryptodome==3.23.0"
+          python -c "from Crypto.Cipher import AES; import Crypto; print('PyCryptodome', Crypto.__version__, 'AES-CBC available')"
+      - name: Fetch immutable PR #93 inputs and verify Git blob IDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          REF="2c97f4472bda49f983f3b2fb3da454e665d57e6"
+          BASE="https://raw.githubusercontent.com/halbgott29a/gsmgio-5btc-puzzle/$REF/_work"
+          mkdir -p pr93
+          for file in cb2.py joint_attack.py salphaseion_blob.txt cosmic_blob.txt; do
+            curl --fail --silent --show-error --location "$BASE/$file" -o "pr93/$file"
+          done
+          cd pr93
+          check_blob() {
+            expected="$1"
+            file="$2"
+            actual="$(git hash-object "$file")"
+            echo "$file: $actual"
+            test "$actual" = "$expected"
+          }
+          check_blob "cbf24a9b5e14e59a28621576e00cbaa17edbe2a4" cb2.py
+          check_blob "615bb7ef0dd0e6a922ffdb990bfa8fac53b36802" joint_attack.py
+          check_blob "67163fb3c398f3b854a06c2dc656bdeb09054561" salphaseion_blob.txt
+          check_blob "88296e78fdb03da5e55a97690bd4ac0fe756a396" cosmic_blob.txt
+      - name: Reproduce known VIC vector
+        working-directory: pr93
+        run: |
+          python cb2.py 2>&1 | tee cb2-validation.log
+          grep -q "INCASEYOUMANAGETOCRACKTHIS" cb2-validation.log
+          grep -q "decoder OK" cb2-validation.log
+      - name: Run original joint AES sweep unchanged
+        working-directory: pr93
+        shell: bash
+        run: |
+          set -o pipefail
+          python joint_attack.py 2>&1 | tee joint_attack.log
+          grep -q "done. tested" joint_attack.log
+      - name: Publish exact run counts
+        if: always()
+        working-directory: pr93
+        run: |
+          python - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("joint_attack.log")
+          text = p.read_text(errors="replace") if p.exists() else ""
+          m = re.search(r"done\\. tested (\\d+) decode-forms", text)
+          hits = len(re.findall(r"\\[\\+\\+\\+ SOLVED", text))
+          print("decode_forms_tested =", m.group(1) if m else "NOT_REPORTED")
+          print("reported_solved_hits =", hits)
+          (pathlib.Path("run-counts.txt")).write_text(
+              f"decode_forms_tested={m.group(1) if m else 'NOT_REPORTED'}\\n"
+              f"reported_solved_hits={hits}\\n"
+          )
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr93-reproduction
+          path: pr93/
+          if-no-files-found: warn
+          retention-days: 30
+
+  maintained-fork-audit:
+    name: P2 - Naddiseo fork inventory and evidence scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit public fork sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/audit_naddiseo_fork.py --repo Naddiseo/gsmgio-5btc-puzzle --output-dir fork-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naddiseo-fork-audit
+          path: fork-audit/
+          if-no-files-found: warn
+          retention-days: 30
+
+  integration-summary:
+    name: Publish parallel run summary
+    if: always()
+    needs: [oracle-selftests, pr93-reproduction, maintained-fork-audit]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write workflow summary
+        env:
+          ORACLE: ${{ needs.oracle-selftests.result }}
+          PR93: ${{ needs.pr93-reproduction.result }}
+          FORK: ${{ needs.maintained-fork-audit.result }}
+        run: |
+          {
+            echo "## GSMG parallel research"
+            echo
+            echo "| Workstream | Result |"
+            echo "|---|---|"
+            echo "| P1 - Oracle self-tests | $ORACLE |"
+            echo "| P0 - PR #93 reproduction | $PR93 |"
+            echo "| P2 - Maintained fork audit | $FORK |"
+            echo
+            echo "Artifacts are attached to this workflow run. Successful checks do not mean the puzzle is solved."
+          } >> "$GITHUB_STEP_SUMMARY"
