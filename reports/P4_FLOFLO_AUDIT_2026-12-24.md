@@ -7,7 +7,7 @@ Branch: `agent/p4-floflo-audit-chatgpt`
 
 ## Executive finding
 
-The canonical GSMG notes in `floflo777/open-crypto-puzzles` already document a much broader negative search than the local task summary suggests. Do not repeat another generic textual/wordlist sweep. The most actionable low-cost lead not represented in the local findings is to extract and analyze the 29 I/O characters discarded when the 285-character stream was reduced to 256 symbols. Other open leads are a short cipher-tool menu, targeted reverse readings of the remaining objects, and a much more expensive replay of dynamically generated candidates from archived scripts.
+The canonical GSMG notes in `floflo777/open-crypto-puzzles` already document a much broader negative search than the local task summary suggests. Do not repeat another generic textual/wordlist sweep. The 29-I/O-symbol lead is marked open by floflo's ledger, but a later cross-repository audit found it already reported as tested (Dead End #29) in `turjaun985123/gsmgiopuzzle` at commit `406ccc92142cb775541540026d0a35ef43122951`. It is therefore not a fresh experiment for this project. The remaining leads are the cipher-tool identification, tightly scoped reverse readings of remaining objects, dynamic candidate-generator replay, and reconciliation of the 11,473/40-reading status.
 
 No new password, third-door preimage, or prize-key derivation was found in this audit.
 
@@ -69,11 +69,25 @@ This also means the existing `mardll/gsmg-research-hub/FINDINGS.md` wording ("11
 
 The ranked list below is from `analysis/leads.md` at the pinned commit. It is compared against the current local `FINDINGS.md`, `AGENT_TASKS.md`, and repository code-search results for the specific lead phrases.
 
-1. **Read the 29 dropped letters.** The 285-letter pre-reduction stream loses exactly 29 characters (I and O) to create the 256-symbol object. The dropped characters have not been read as an independent message in their extraction order. The notes estimate minutes and a small number of plausible orderings. No matching work was found in the local repository search.
+1. **Read the 29 dropped letters — externally reported negative; do not repeat by default.** floflo's pinned `leads.md` still lists this as open, but the later pinned `turjaun985123/gsmgiopuzzle/dead_ends.md` records Dead End #29 (2026-09-11): eight Third Door oracle constructions and sixteen lock decryptions, all negative. That is secondary research rather than a run I independently reproduced, so preserve the provenance qualification. No matching work was found in the local repository search.
 2. **Identify the cipher tool used at every phase.** The source describes an author statement that the same software was used throughout and a Bifid default-period behavior that matches the puzzle. The tool is not named in the cited notes. The proposed test is to enumerate the identified tool's small cipher menu with its actual defaults against unexplained objects. No local report or implementation for this lead was found.
 3. **Apply targeted reverse readings to the remaining objects.** The original `esrever` hint is already explained for the image URL, but the source proposes checking the 256-symbol object, both lock plaintexts, and the Dualite blob. Care is needed: `tested.md` section 18 already tested many substrings in raw/lower/upper/reversed forms, so any new work must state precisely which complete-object readings and binary/bit-order transformations were not included.
 4. **Replay archived dynamic candidate generators.** The source says the 2026-07-28 appearance-filter bug affected 98 of 213 scripts. A first replay of literal strings (116,043 submissions) was negative, but dynamically constructed concatenations, permutations, and chained transforms were not included in that literal replay. This is the most expensive lead (hours to days) and should be staged script-by-script, with a fixed oracle and positive controls.
 5. **Reconcile the 11,473 / 40-reading status.** This is a provenance and reproducibility task, not a new cryptanalytic hypothesis. Obtain the actual run artifact/log or repeat the transformation against the recorded 11,473 outputs if available. Do not count this as completed based solely on the conflicting prose.
+
+## Post-audit duplicate check (2026-12-24)
+
+The earlier draft of this report called the 29-I/O extraction the leading new P3 experiment. That recommendation is superseded by the cross-repository check documented in P3 PR #17. The secondary ledger's exact record is:
+
+- Repository: `turjaun985123/gsmgiopuzzle`
+- Commit: `406ccc92142cb775541540026d0a35ef43122951`
+- Path: `dead_ends.md`
+- Blob SHA: `c23925c01a376875581dc225ee339be8017294de`
+- Section: `Dead End #29`
+- Reported date: 2026-09-11
+- Scope: 8 Third Door constructions + 16 lock attempts, all negative.
+
+This workstream did not independently rerun those candidates. The correct status is **reported tested elsewhere; avoid duplication unless a reproducibility discrepancy is identified**.
 
 ## Comparison with mardll/gsmg-research-hub
 
@@ -92,7 +106,7 @@ The ranked list below is from `analysis/leads.md` at the pinned commit. It is co
 ## Evidence classification
 
 - **Observed from pinned files:** commit and blob IDs; quoted counts and methods; documented open leads; contradiction between `leads.md` and `tested.md`.
-- **Inferred:** the 29-letter extraction and tool-menu identification are likely higher-value than another unconstrained wordlist run, because the upstream authors explicitly mark them as open and low-cost.
+- **Inferred:** cipher-tool identification and carefully bounded reverse readings may be higher-value than another unconstrained wordlist run, but the exact target objects and transformations still need to be specified. The 29-I/O extraction is no longer treated as untested.
 - **Not tested by this workstream:** no candidate was submitted to the local oracle; no 285-letter stream was re-derived; no cipher tool or dynamic generator was executed; no puzzle solution was found.
 
 ## Source links
@@ -102,3 +116,5 @@ The ranked list below is from `analysis/leads.md` at the pinned commit. It is co
 - [Pinned open leads](https://github.com/floflo777/open-crypto-puzzles/blob/03b68070350814a8829de3726a454a3f43b42880/1-big-prizes/gsmg-io-5btc-puzzle/analysis/leads.md)
 - [Pinned public author-post index](https://github.com/floflo777/open-crypto-puzzles/blob/03b68070350814a8829de3726a454a3f43b42880/1-big-prizes/gsmg-io-5btc-puzzle/clues/author-posts.md)
 - [Pinned puzzle manifest](https://github.com/floflo777/open-crypto-puzzles/blob/03b68070350814a8829de3726a454a3f43b42880/1-big-prizes/gsmg-io-5btc-puzzle/puzzle.json)
+- [Secondary research, Dead End #29](https://github.com/turjaun985123/gsmgiopuzzle/blob/406ccc92142cb775541540026d0a35ef43122951/dead_ends.md)
+- [Local P3 audit PR #17](https://github.com/mardll/gsmg-research-hub/pull/17)
