@@ -50,3 +50,20 @@ Use one entry per distinct run. Do not replace old results.
 - **Limitations / what this does not prove:**
 - **Artifacts / output paths:**
 - **Next action:**
+
+
+## 2026-12-24 — Direct FAED intermediates tested against final Blob 322
+
+- **Reviewer:** ChatGPT.
+- **CI:** [run 51535707779](https://github.com/mardll/gsmg-research-hub/actions/runs/51535707779), all four jobs passed.
+- **Immutable terminal source:** Naddiseo repository commit `9e61693404ef74e8e681598116d371924f399ffa`; notebook `phase3.2.ipynb` Git blob `b17a0c00a7d3fbfa5e01d3745f765cddec8b3953`.
+- **Blob 322 validation:** `Salted__`; salt `b45a5e3d827593ca`; decoded length 96 B; ciphertext 80 B; decoded SHA256 `291dfd6f3e759ec2e272b35a00c24907da70c3e7a9291b4c13605c7b0b4f3de9`.
+- **Positive control:** raw five-token concatenation + EVP-MD5 + AES-256-CBC against the opened SalPhaseIon side blob reproduced the 79-byte control plaintext, SHA256 `1449a2178eea7c0e3fabac8c1ad2afa294be4fc1800c594a025a056e88c626bf`.
+- **Candidate representations (unique objects):** one fixed grouped-sums string; 43,680 each of Vigenère plaintext (63 chars), post-`YIN` text (60), alternating stream A (30), stream B (30), raw XOR values (30 bytes), packed 5-bit XOR values (19 bytes), full spiral (30 symbols), and spiral tail (20 symbols). Total **349,441** candidate objects.
+- **Passwords/KDF:** raw candidate bytes and SHA256(candidate).hexdigest() ASCII; EVP_BytesToKey MD5 and SHA-256; AES-256-CBC / PKCS#7. Every object was tested against Blob 322; tails and full spirals were also tested against SalPhaseIon and Cosmic side blobs.
+- **Total trials:** **2,096,644**.
+- **PKCS#7-valid:** **8,326** total: Cosmic 1,414; SalPhaseIon 1,444; Blob 322 5,468. By Blob 322 candidate type: tail20 645; full spiral30 682; Vigenère plaintext63 667; post-YIN60 724; stream A 661; stream B 687; raw XOR bytes 685; packed 5-bit XOR bytes 717; fixed grouped-sums63 0.
+- **Plaintext screening:** max printable fraction 58.23% overall (Blob 322 58.23%; SalPhaseIon 55.70%; Cosmic 42.65%); 0 outputs at or above 60%; 0 at the >85% threshold.
+- **Address validation:** WIF/hex encodings and sliding 32-byte windows in short SalPhaseIon/Blob 322 plaintexts checked against compressed and uncompressed P2PKH derivation; **0 prize-address matches**.
+- **Artifact:** [naddiseo-fork-audit.zip](https://github.com/mardll/gsmg-research-hub/actions/runs/51535707779/artifacts/17747872301), containing the full JSON report and padding-valid records.
+- **Disposition:** the direct FAED/BYTENPHASE candidate family does not open final Blob 322 under the tested password forms/KDFs. The known-positive control and pinned blob hashes passed. This is a bounded negative result; another cipher/encryption/intertwined-password construction may still exist.
