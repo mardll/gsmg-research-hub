@@ -4,14 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       agent:
-        description: Choose one OpenAI-powered research agent or run all four
+        description: Choose one specialist ChatGPT agent or run all six in parallel
         required: true
         type: choice
-        options: [all, crypto, osint, puzzle, auditor]
+        options: [all, crypto, puzzle, engineer, reviewer, osint, math]
 
 permissions:
   contents: read
   issues: write
+  pull-requests: read
+
+concurrency:
+  group: gsmg-chatgpt-agents-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   crypto:
@@ -23,51 +28,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run GPT Cryptanalyst on P0
+      - name: Run Agent 1 — GPT Cryptography Researcher (P0)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL_CRYPTO }}
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python scripts/run_api_agent.py --agent crypto --issue-number 1 --output reports/issue-1-gpt-cryptanalyst.md
+        run: python scripts/run_api_agent.py --agent crypto --issue-number 1 --output reports/issue-1-gpt-cryptography.md
       - name: Post report to Issue #1
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          REPORT_PATH: reports/issue-1-gpt-cryptanalyst.md
+          REPORT_PATH: reports/issue-1-gpt-cryptography.md
         run: gh issue comment 1 --repo "$GH_REPO" --body-file "$REPORT_PATH"
       - uses: actions/upload-artifact@v4
         with:
-          name: issue-1-gpt-cryptanalyst
-          path: reports/issue-1-gpt-cryptanalyst.md
-          retention-days: 30
-
-  osint:
-    if: inputs.agent == 'all' || inputs.agent == 'osint'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Run GPT OSINT Researcher on P2
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL_OSINT }}
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python scripts/run_api_agent.py --agent osint --issue-number 3 --output reports/issue-3-gpt-osint.md
-      - name: Post report to Issue #3
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          REPORT_PATH: reports/issue-3-gpt-osint.md
-        run: gh issue comment 3 --repo "$GH_REPO" --body-file "$REPORT_PATH"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: issue-3-gpt-osint
-          path: reports/issue-3-gpt-osint.md
+          name: issue-1-gpt-cryptography
+          path: reports/issue-1-gpt-cryptography.md
           retention-days: 30
 
   puzzle:
@@ -79,7 +56,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run GPT Puzzle Investigator on P3
+      - name: Run Agent 2 — GPT Puzzle Investigator (P3)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL_PUZZLE }}
@@ -98,8 +75,8 @@ jobs:
           path: reports/issue-9-gpt-puzzle.md
           retention-days: 30
 
-  auditor:
-    if: inputs.agent == 'all' || inputs.agent == 'auditor'
+  engineer:
+    if: inputs.agent == 'all' || inputs.agent == 'engineer'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -107,21 +84,105 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run GPT Independent Auditor on P5
+      - name: Run Agent 3 — GPT Code Engineer (P5)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL_AUDITOR }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL_ENGINEER }}
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python scripts/run_api_agent.py --agent auditor --issue-number 11 --output reports/issue-11-gpt-auditor.md
+        run: python scripts/run_api_agent.py --agent engineer --issue-number 11 --output reports/issue-11-gpt-code-engineer.md
       - name: Post report to Issue #11
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          REPORT_PATH: reports/issue-11-gpt-auditor.md
+          REPORT_PATH: reports/issue-11-gpt-code-engineer.md
         run: gh issue comment 11 --repo "$GH_REPO" --body-file "$REPORT_PATH"
       - uses: actions/upload-artifact@v4
         with:
-          name: issue-11-gpt-auditor
-          path: reports/issue-11-gpt-auditor.md
+          name: issue-11-gpt-code-engineer
+          path: reports/issue-11-gpt-code-engineer.md
+          retention-days: 30
+
+  reviewer:
+    if: inputs.agent == 'all' || inputs.agent == 'reviewer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Agent 4 — GPT Independent Reviewer (P5)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL_REVIEWER }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/run_api_agent.py --agent reviewer --issue-number 11 --output reports/issue-11-gpt-independent-reviewer.md
+      - name: Post report to Issue #11
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REPORT_PATH: reports/issue-11-gpt-independent-reviewer.md
+        run: gh issue comment 11 --repo "$GH_REPO" --body-file "$REPORT_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issue-11-gpt-independent-reviewer
+          path: reports/issue-11-gpt-independent-reviewer.md
+          retention-days: 30
+
+  osint:
+    if: inputs.agent == 'all' || inputs.agent == 'osint'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Agent 5 — GPT OSINT Researcher (P2)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL_OSINT }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/run_api_agent.py --agent osint --issue-number 3 --output reports/issue-3-gpt-osint.md
+      - name: Post report to Issue #3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REPORT_PATH: reports/issue-3-gpt-osint.md
+        run: gh issue comment 3 --repo "$GH_REPO" --body-file "$REPORT_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issue-3-gpt-osint
+          path: reports/issue-3-gpt-osint.md
+          retention-days: 30
+
+  math:
+    if: inputs.agent == 'all' || inputs.agent == 'math'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Agent 6 — GPT Mathematical Analyst (P6)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL_MATH }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/run_api_agent.py --agent math --issue-number 12 --output reports/issue-12-gpt-mathematical-analyst.md
+      - name: Post report to Issue #12
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REPORT_PATH: reports/issue-12-gpt-mathematical-analyst.md
+        run: gh issue comment 12 --repo "$GH_REPO" --body-file "$REPORT_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issue-12-gpt-mathematical-analyst
+          path: reports/issue-12-gpt-mathematical-analyst.md
           retention-days: 30
