@@ -41,7 +41,7 @@ def load_tail_module(path: Path):
     return module
 
 
-def generate_all_candidates(module) -> list[tuple[str, str, str]]:
+def generate_all_candidates(module) -> list[tuple[str, bytes, str]]:
     text = module.FAED.upper()
     if len(text) != 570 or set(text) - set("ABCDEFGHI"):
         raise ValueError("FAED source assertion failed")
@@ -53,24 +53,80 @@ def generate_all_candidates(module) -> list[tuple[str, str, str]]:
     )
     fixed, options = module.derive_key_pair_options(grouped)
     pair_order = ((1, 2), (3, 4), (5, 6), (7, 8), (9, 10), (11, 0))
-    output_by_tail: dict[str, str] = {}
+
+    # Candidate bytes are direct intermediate objects from the published pipeline.
+    # Keep a map per type to remove duplicates without mixing representations.
+    generated: dict[str, dict[bytes, str]] = {}
+    def add(kind: str, value: str | bytes, tail: str) -> None:
+        raw = value.encode("ascii") if isinstance(value, str) else value
+        generated.setdefault(kind, {})[raw] = tail
+
+    add("grouped_sums63", grouped, "")
     for choices in itertools.product(*(options[pair] for pair in pair_order)):
         key_values = dict(fixed)
         for (a, b), (ka, kb) in zip(pair_order, choices):
             key_values[a] = ka
             key_values[b] = kb
-        spiral, _matrix = module.decode_with_key(grouped, key_values)
-        if spiral[:10] != "BYTENPHASE":
-            raise AssertionError("Generated key does not satisfy the defining prefix")
-        output_by_tail[spiral[10:]] = spiral
-    if len(output_by_tail) != 43680:
-        raise AssertionError(f"Expected 43,680 distinct tails; got {len(output_by_tail)}")
-    candidates: list[tuple[str, str, str]] = []
-    for tail, full_spiral in sorted(output_by_tail.items()):
-        candidates.append(("tail20", tail, tail))
-        candidates.append(("full_spiral30", full_spiral, tail))
-    if len(candidates) != 87360 or len({x[1] for x in candidates}) != 87360:
-        raise AssertionError("Expected 87,360 distinct tail/full-spiral candidate strings")
+
+        plain_values = [
+            ((ord(char) - 65) - key_values[i % 12]) % 26
+            for i, char in enumerate(grouped)
+        ]
+        plain63 = "".join(chr(value + 65) for value in plain_values)
+        if plain63[:3] != "YIN":
+            raise AssertionError("Generated Vigenere plaintext lost YIN prefix")
+        message60 = plain63[3:]
+        stream_a = message60[::2]
+        stream_b = message60[1::2]
+        xor_values = [
+            (ord(a) - 65) ^ (ord(b) - 65)
+            for a, b in zip(stream_a, stream_b)
+        ]
+        spiral, _matrix = module.spiral_6x5(xor_values)
+        expected_spiral, _ = module.decode_with_key(grouped, key_values)
+        if spiral != expected_spiral or spiral[:10] != "BYTENPHASE":
+            raise AssertionError("Generated key does not satisfy the defining spiral")
+
+        tail = spiral[10:]
+        xor_bytes = bytes(xor_values)
+        bitstream = "".join(f"{value:05b}" for value in xor_values)
+        packed_5bit = bytes(
+            int(bitstream[i:i + 8].ljust(8, "0"), 2)
+            for i in range(0, len(bitstream), 8)
+        )
+
+        add("tail20", tail, tail)
+        add("full_spiral30", spiral, tail)
+        add("vigenere_plain63", plain63, tail)
+        add("post_yin60", message60, tail)
+        add("stream_a30", stream_a, tail)
+        add("stream_b30", stream_b, tail)
+        add("xor_values_raw30", xor_bytes, tail)
+        add("xor_values_packed5bit19", packed_5bit, tail)
+
+    candidates: list[tuple[str, bytes, str]] = []
+    for kind in sorted(generated):
+        for raw, tail in sorted(generated[kind].items()):
+            candidates.append((kind, raw, tail))
+
+    expected_per_type = {
+        "grouped_sums63": 1,
+        "tail20": 43680,
+        "full_spiral30": 43680,
+        "vigenere_plain63": 43680,
+        "post_yin60": 43680,
+        "stream_a30": 43680,
+        "stream_b30": 43680,
+        "xor_values_raw30": 43680,
+        "xor_values_packed5bit19": 43680,
+    }
+    actual_per_type = {kind: len(values) for kind, values in generated.items()}
+    if actual_per_type != expected_per_type:
+        raise AssertionError(
+            f"Intermediate uniqueness/count mismatch: {actual_per_type}"
+        )
+    if len(candidates) != 349441:
+        raise AssertionError(f"Expected 349,441 direct intermediate candidates; got {len(candidates)}")
     return candidates
 
 
@@ -265,27 +321,38 @@ def main() -> int:
     target_matches = []
     unique_plaintext_hashes = set()
     total_trials = 0
-    for candidate_type, candidate_text, tail in candidates:
+    type_counts = Counter()
+    padding_by_candidate_type = Counter()
+    for candidate_type, candidate_bytes, tail in candidates:
+        type_counts[candidate_type] += 1
         password_forms = {
-            "raw": candidate_text.encode("ascii"),
-            "sha256_hex": hashlib.sha256(candidate_text.encode("ascii")).hexdigest().encode("ascii"),
+            "raw": candidate_bytes,
+            "sha256_hex": hashlib.sha256(candidate_bytes).hexdigest().encode("ascii"),
         }
         for blob_name, raw in blobs.items():
+            if candidate_type not in {"tail20", "full_spiral30"} and blob_name != "terminal_phase3_2":
+                continue
             for form_name, password in password_forms.items():
                 for digest in ("md5", "sha256"):
                     total_trials += 1
                     plaintext = decrypt_blob(raw, password, digest)
                     if plaintext is None:
-                        counters[(blob_name, form_name, digest, "padding_invalid")] += 1
+                        counters[(candidate_type, blob_name, form_name, digest, "padding_invalid")] += 1
                         continue
-                    counters[(blob_name, form_name, digest, "padding_valid")] += 1
+                    counters[(candidate_type, blob_name, form_name, digest, "padding_valid")] += 1
+                    padding_by_candidate_type[(candidate_type, blob_name)] += 1
                     digest_hex = hashlib.sha256(plaintext).hexdigest()
                     unique_plaintext_hashes.add(digest_hex)
                     printable = sum(32 <= byte <= 126 or byte in (9, 10, 13) for byte in plaintext) / max(1, len(plaintext))
                     key_hits = scan_private_key_windows(plaintext, blob_name)
                     record = {
                         "candidate_type": candidate_type,
-                        "candidate_text": candidate_text,
+                        "candidate_repr": (
+                            candidate_bytes.decode("ascii")
+                            if all(32 <= byte <= 126 for byte in candidate_bytes)
+                            else "hex:" + candidate_bytes.hex()
+                        ),
+                        "candidate_bytes_hex": candidate_bytes.hex(),
                         "tail": tail,
                         "blob": blob_name,
                         "password_form": form_name,
@@ -310,9 +377,14 @@ def main() -> int:
     }
     summary = {
         "method": {
-            "candidate_space": "All unique 20-symbol FAED tails and corresponding full 30-symbol BYTENPHASE spirals, tested against both side blobs and final Phase 3.2.2 Blob 322",
+            "candidate_space": "Direct intermediate objects from all 43,680 FAED prefix-compatible keys: grouped sums, Vigenere plaintext, YIN-stripped text, alternating streams, raw XOR bytes, packed 5-bit bytes, full spiral and 20-symbol tail",
+
             "tail_count": 43680,
-            "candidate_types": ["tail20", "full_spiral30"],
+            "candidate_types": sorted(generated_types_placeholder) if False else [
+                "grouped_sums63", "vigenere_plain63", "post_yin60",
+                "stream_a30", "stream_b30", "xor_values_raw30",
+                "xor_values_packed5bit19", "full_spiral30", "tail20"
+            ],
             "candidate_text_count": len(candidates),
             "known_positive_control": {
                 "blob": "salphaseion",
@@ -335,9 +407,14 @@ def main() -> int:
             },
             "total_trials": total_trials,
         },
+        "candidate_counts_by_type": dict(sorted(type_counts.items())),
+        "padding_valid_by_candidate_type_and_blob": {
+            f"{candidate_type}|{blob_name}": count
+            for (candidate_type, blob_name), count in sorted(padding_by_candidate_type.items())
+        },
         "counts": {
-            f"{blob}|{form}|{digest}|{state}": count
-            for (blob, form, digest, state), count in sorted(counters.items())
+            f"{candidate_type}|{blob}|{form}|{digest}|{state}": count
+            for (candidate_type, blob, form, digest, state), count in sorted(counters.items())
         },
         "padding_valid_total": len(hits),
         "unique_plaintext_sha256_count": len(unique_plaintext_hashes),
@@ -367,6 +444,7 @@ def main() -> int:
     args.output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
         "tail_count": 43680,
+        "candidate_count_by_type": summary["candidate_counts_by_type"],
         "candidate_text_count": len(candidates),
         "printable_fraction_summary": summary["printable_fraction_summary"],
         "tested_blobs": list(blob_paths),
