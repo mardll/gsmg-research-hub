@@ -74,7 +74,7 @@ def b58decode_check(value: str) -> bytes:
         number = number * 58 + alphabet.index(char)
     zeros = len(value) - len(value.lstrip("1"))
     raw = (number.to_bytes((number.bit_length() + 7) // 8, "big") if number else b"")
-    raw = b"\\x00" * zeros + raw
+    raw = b"\x00" * zeros + raw
     if len(raw) < 5:
         raise ValueError("Base58Check payload too short")
     if hashlib.sha256(hashlib.sha256(raw[:-4]).digest()).digest()[:4] != raw[-4:]:
@@ -86,7 +86,7 @@ def b58encode_check(payload: bytes) -> str:
     alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
     checksum = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
     value = payload + checksum
-    zeros = len(value) - len(value.lstrip(b"\\x00"))
+    zeros = len(value) - len(value.lstrip(b"\x00"))
     number = int.from_bytes(value, "big")
     encoded = ""
     while number:
@@ -131,9 +131,9 @@ def p2pkh_uncompressed(private_key: bytes) -> str:
     if len(private_key) != 32 or not 1 <= scalar < N:
         raise ValueError("Invalid secp256k1 scalar")
     x, y = scalar_mult(scalar)
-    pubkey = b"\\x04" + x.to_bytes(32, "big") + y.to_bytes(32, "big")
+    pubkey = b"\x04" + x.to_bytes(32, "big") + y.to_bytes(32, "big")
     h160 = hashlib.new("ripemd160", hashlib.sha256(pubkey).digest()).digest()
-    return b58encode_check(b"\\x00" + h160)
+    return b58encode_check(b"\x00" + h160)
 
 
 def main() -> int:
