@@ -135,3 +135,18 @@ The separate workflow “GSMG multi-agent worker” had recent `issue_comment` r
 
 - **Independent verification:** not yet done by a second model/process.
 - **Next action:** update P0/P1/P2 task statuses; separately audit the PR #93 enumeration and the unverified Naddiseo leads before designing any new search.
+
+### P2 manual synthesis of selected unverified-fork notes (2026-12-24)
+
+The Actions inventory artifact was unpacked and the following pinned files were opened individually at Naddiseo fork commit `9e61693404ef74e8e681598116d371924f399ffa`:
+
+| Path | Blob SHA | Review result |
+|---|---|---|
+| `unverified/phase0_yellow_blue_counts.md` | `ad1b59aa3c70dc545be2cb789572a404e132d88b` | The 24-cell Blue/Yellow bit string exactly equals the least-significant bits of `gsmg.io/theseedisplanted`; it is not an independent input. Mark as a negative/deduplicated lead, not a new Third Door candidate. |
+| `unverified/phase3.2_1141.md` | `825c5abb51a454767aaa396d4c32ef3aebe42e83` | Proposes `sha256(s[1141:x])` as an AES key, but the file itself ends with “Nothing found”. No supporting decrypt/vector is supplied. Keep explicitly unverified; do not sweep arbitrary x ranges without an author-grounded reason. |
+| `unverified/11110.md` | `e6ee149611b63ab4d97da19a38a82e0925659568` | Presents an EO 11110 interpretation derived from the LSB bit string and historical context. This is a speculative clue chain, not a reproducible password/decryption or oracle hit. Preserve as a candidate interpretation only. |
+| `unverified/phase0_fefefe_parity.md` | `7353691c49f9e6727d631f77793876b508ce9d7f` | Explains a community remark via hex-digit parity (`FEFEFE -> 101010 -> 42`), but says the “104” coordinate does not match the measured spiral index (163). Not a verified puzzle step. |
+
+The fork README's own unverified-solutions note (blob `18b0bbd9c79de17bade813c62ee33f0ee5025281`) describes this directory as unverified/unverifiable material and requests that such claims remain clearly labelled. The top-level README also explicitly warns against submitting LLM-generated solutions. These statements reinforce our source-quality rule: treat the fork as an evidence/navigation index, not as a validated solution source.
+
+**P2 status after this review:** the automated inventory and a focused manual review of its highest-signal unverified notes are complete. A complete notebook-by-notebook independent reproduction is not complete. No new candidate was sent to either oracle.
