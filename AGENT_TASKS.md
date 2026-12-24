@@ -1,0 +1,58 @@
+# GSMG Research Hub — Agent Task Board
+
+Last updated: 2026-12-24  
+Repository: https://github.com/mardll/gsmg-research-hub
+
+## Ground rules
+
+1. Work only on the public GSMG.IO puzzle data and published puzzle artifacts. Do not target unrelated wallets or third-party accounts.
+2. Never publish or claim a private key unless the complete derivation is reproducible and the resulting public address matches the published puzzle target.
+3. A negative search result applies only to the exact parameter space, inputs, and code version tested. Do not call a bounded sweep a proof that a larger search is impossible.
+4. Before running a wordlist, deduplicate against `wordlists/` and cite the source/provenance of every new candidate.
+5. Run the relevant self-tests before any large run. Record command, commit SHA, environment, counts, and result in `EXPERIMENT_LOG.md`.
+6. Separate observed facts, hypotheses, and speculation. Preserve failed experiments; do not silently overwrite them.
+7. Do not commit private exports, credentials, API tokens, or copyrighted book scans. Keep large/raw datasets out unless licensing and provenance are clear.
+
+## Active work
+
+### P0 — Reproduce PR #93's endgame claim independently
+- **Owner:** ChatGPT / independent reviewer
+- **Status:** Static review started; runtime reproduction not yet performed.
+- **Source:** https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93
+- **Files of interest:** `_work/joint_attack.py`, `_work/cb2.py`, `_work/salphaseion_blob.txt`, `_work/cosmic_blob.txt`.
+- **Tasks:**
+  - Re-run the phase 3.2.2 checkerboard validation from a clean checkout.
+  - Reproduce the reported 4,904 decode-form count exactly; record the parameter combinations and duplicate handling.
+  - Audit every candidate generation branch and ensure no intended mapping, escape, transposition, or normalisation is silently omitted.
+  - Replace the printable-plaintext heuristic with full validation of the expected downstream artifact (including target address/public-key checks wherever applicable).
+  - Report the exact scope of the search; do not describe the finite sweep as exhaustive over all alphabets.
+- **Acceptance:** clean reproducible command, logs, test vectors, and independent confirmation or correction of the 0-hit claim.
+
+### P1 — Audit the local oracle scripts
+- **Owner:** Claude Code / Python implementation; ChatGPT reviews independently.
+- **Status:** Static inspection only; self-tests have not been executed in this review.
+- **Files:** `scripts/gsmg_lock_oracle.py`, `scripts/gsmg_third_door.py`.
+- **Tasks:** run both `--selftest`; compare outputs against upstream `floflo777/open-crypto-puzzles`; verify secp256k1, Base58Check, RIPEMD160, AES KDF/padding, compressed and uncompressed address handling; check all edge cases and document dependency versions.
+- **Acceptance:** self-test output attached to the log, plus test vectors and any differences from upstream.
+
+### P2 — Find the maintained community fork
+- **Owner:** Gemini / web research agent.
+- **Status:** Link identified in a PR comment; not yet audited.
+- **Lead:** https://github.com/Naddiseo/gsmgio-5btc-puzzle
+- **Tasks:** inspect its README, tested-candidate records, latest commits, and whether PR #93's work or conclusions are discussed. Report only original, non-duplicated leads.
+
+### P3 — Third Door new hypotheses
+- **Owner:** Gemini (independent ideas), ChatGPT (formalisation), Claude Code (tests).
+- **Status:** Existing script covers documented constructions; no new verified construction.
+- **Target:** `1NULY7DhzuNvSDtPkFzNo6oRTZQWBqXNE9`.
+- **Tasks:** derive hypotheses from official puzzle artifacts, not random phrase generation; specify transformation before testing; avoid repeating the >25M tested textual candidates reported upstream.
+
+## Suggested division of labour
+
+- **ChatGPT:** cryptanalytic reasoning, independent validation, experiment design, and review of claims.
+- **Claude Code:** reproducible Python implementation, test harnesses, performance profiling, and commits.
+- **Gemini:** independent literature/community research and alternative hypotheses.
+- **GitHub Copilot:** local code review, tests, and refactoring suggestions.
+- **Human maintainer:** approve merges, confirm provenance, and control repository access.
+
+Agents should claim a task by adding their handle, date, and branch/commit to the relevant section. Do not assume another AI can see this repository unless it has been explicitly connected or given the repository URL and access.
