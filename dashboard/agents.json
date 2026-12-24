@@ -142,7 +142,7 @@
       "deliverable_complete": false,
       "issue": 1,
       "pr": 14,
-      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345",
+      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51591943220",
       "summary": "Original joint_attack.py ran unchanged on pinned blobs; 4,904 decode-forms, 0 reported solved hits. This is a bounded negative result, not a complete search proof.",
       "next_step": "Audit parameter coverage, duplicates, and whether every hit passes a downstream puzzle-specific verifier."
     },
@@ -155,7 +155,7 @@
       "deliverable_complete": false,
       "issue": 2,
       "pr": 14,
-      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345",
+      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51591943220",
       "summary": "Both lock and Third Door oracle self-tests returned SELFTEST OK with positive controls. Independent edge-case comparison to upstream is still open.",
       "next_step": "Compare crypto/address derivation edge cases against floflo's source oracle."
     },
@@ -168,7 +168,7 @@
       "deliverable_complete": false,
       "issue": 3,
       "pr": 14,
-      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345",
+      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51591943220",
       "summary": "17 files indexed; four high-signal unverified notes were manually read. Yellow/Blue restates URL LSB; 1141 yields no result; EO11110 remains speculative; fefefe parity only explains a community comment.",
       "next_step": "Review remaining notebook evidence and compare any new, sourced clue with existing ledgers before proposing a test."
     },
