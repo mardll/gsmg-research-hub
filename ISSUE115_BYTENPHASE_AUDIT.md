@@ -98,6 +98,45 @@ No independently justified rule has yet been demonstrated for:
 - why the nine-letter grouping and this particular 6×5 spiral are the intended operations;
 - how the 100-bit tail should be turned into a password, key, or next-stage input.
 
+## Bounded AES follow-up against both published blobs
+
+After reproducing the 43,680-tail family, every distinct 20-symbol tail was tested against the immutable SalPhaseIon and Cosmic Duality blobs from PR #93's pinned source commit.
+
+The exact test matrix was:
+
+- 43,680 unique tail strings.
+- Two passphrase forms: raw UTF-8 tail, and `SHA256(tail).hexdigest()` as ASCII.
+- Two OpenSSL-style EVP_BytesToKey digests: MD5 and SHA-256.
+- Two blobs: SalPhaseIon (96 decoded bytes) and Cosmic Duality (1,364 decoded bytes).
+- Cipher: AES-256-CBC; accept only structurally valid PKCS#7 unpadding before further inspection.
+
+Total: **349,440 AES trials**.
+
+CI run [51532254333](https://github.com/mardll/gsmg-research-hub/actions/runs/51532254333) passed all four jobs, including the tail sweep. The output artifact is [naddiseo-fork-audit.zip](https://github.com/mardll/gsmg-research-hub/actions/runs/51532254333/artifacts/17745333596).
+
+| Blob / passphrase / KDF | Padding-valid |
+|---|---:|
+| Cosmic / raw / MD5 | 158 |
+| Cosmic / raw / SHA-256 | 172 |
+| Cosmic / SHA256-hex / MD5 | 176 |
+| Cosmic / SHA256-hex / SHA-256 | 181 |
+| SalPhaseIon / raw / MD5 | 171 |
+| SalPhaseIon / raw / SHA-256 | 177 |
+| SalPhaseIon / SHA256-hex / MD5 | 174 |
+| SalPhaseIon / SHA256-hex / SHA-256 | 180 |
+| **Total** | **1,389** |
+
+The 1,389 padding-valid plaintexts were retained in the artifact and inspected for printable structure and recognizable key encodings. Results:
+
+- Maximum printable-byte fraction: **54.43%**.
+- Number with at least 70% printable bytes: **0**.
+- Number meeting the PR #93 screening threshold (>85% printable): **0**.
+- WIF / 64-hex private-key address candidates found: none.
+- Aligned 32-byte fields in the short SalPhaseIon output were also checked against both compressed and uncompressed P2PKH derivation: no match.
+- Published prize-address matches: **0**.
+
+The 1,389 padding passes are consistent with random false positives in a 349,440-trial AES-CBC sweep; none has a plaintext structure that supports interpreting it as a hit. This is a bounded negative result for these exact tail/password/KDF/blob choices. It does not cover alternate encodings of the 100-bit remainder, other transforms, or other independent clues.
+
 ## Disposition
 
 **Reproducible but unverified lead.** Preserve this derivation because the output prefix is a concrete result worth tracking. Do not treat `BYTENPHASE` or the default tail as a verified SalPhaseIon password. The next useful step is to find an independent puzzle clue that fixes the FAE handling, matrix geometry, and the remaining 20 symbols before expanding another AES candidate search.
