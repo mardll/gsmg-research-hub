@@ -1,6 +1,6 @@
 # GSMG Multi-Agent Research Roster
 
-This file defines seven logical research roles and four independent OpenAI API worker profiles. A logical role is not a claim that a separate process is currently running. API workers are launched only by the **GSMG ChatGPT Research Agents** GitHub Actions workflow after the repository secret is configured.
+This file defines six specialist roles, six independent OpenAI API worker profiles, and supporting coordinator/data-steward functions. A logical role is not a claim that a separate process is currently running. API workers are launched only by the **GSMG ChatGPT Research Agents** GitHub Actions workflow after the repository secret is configured.
 
 ## Shared protocol
 
@@ -27,8 +27,8 @@ Primary profile: **GPT Puzzle Investigator** (OpenAI API, default model gpt-6.2-
 Inspect official puzzle artifacts and documented clues: image/text metadata, encodings, ordering, references, and provenance. Generate only falsifiable hypotheses tied to specific artifacts.
 
 ### Agent 3 — Code Engineer
-Supported by the GPT Independent Auditor profile for code review and by the human/maintainer or a separately authorized coding session for changes.
-Design reproducible Python tooling, tests, deterministic pipelines, profiling, and CI. Pin dependencies, include self-tests, and submit changes through a dedicated branch and PR. The report-only API worker does not commit code.
+Primary profile: **GPT Code Engineer** (OpenAI API, dedicated job).
+Design reproducible Python tooling, tests, deterministic pipelines, profiling, optimization, and CI. The worker drafts proposed code/tests or unified diffs in its report. It is report-only and does not commit; a maintainer or authorized coding session applies reviewed changes on a dedicated branch and PR.
 
 ### Agent 4 — Independent Auditor
 Primary profile: **GPT Independent Auditor** (OpenAI API, default model gpt-6.2-sol).
@@ -39,24 +39,29 @@ Primary profile: **GPT OSINT Researcher** (OpenAI API, default model gpt-6.2-sol
 Review public primary sources, creator statements, maintained forks, notebook history, and community claims. Preserve URLs, dates, commit hashes, and distinguish primary from secondary evidence.
 
 ### Agent 6 — Mathematical Analyst
-Works with the GPT Cryptanalyst and GPT Puzzle Investigator profiles.
+Primary profile: **GPT Mathematical Analyst** (OpenAI API, dedicated job).
 Explore mathematically motivated transformations and structural constraints from official clues. State derivations before running tests; estimate search-space size and avoid unconstrained random generation.
 
-### Agent 7 — Research Memory / Data Steward
+### Supporting function — Research Memory / Data Steward (not a seventh OpenAI worker)
 Python utilities and reviewed append-only records.
 Maintain candidate deduplication, experiment indexing, provenance, and append-only result records. Do not overwrite prior findings; identify duplicates before any expensive run.
 
-## Four OpenAI API worker profiles
+## Six OpenAI API worker profiles
 
-| Profile | Issue | Logical roles served | Permission |
-|---|---:|---|---|
-| GPT Cryptanalyst | #1 / P0 | Agents 1 and 6 | Read context + comment |
-| GPT OSINT Researcher | #3 / P2 | Agent 5 | Read context + comment |
-| GPT Puzzle Investigator | #9 / P3 | Agents 2 and 6 | Read context + comment |
-| GPT Independent Auditor | #11 / P5 | Agents 3, 4, and 7 review | Read context + comment |
+| Profile | Logical role | Default issue | Permission |
+|---|---|---:|---|
+| GPT Cryptography Researcher | Agent 1 — Cryptography | #1 / P0 (related #12 / P6) | Read context + comment |
+| GPT Puzzle Investigator | Agent 2 — Puzzle / Artifact | #9 / P3 | Read context + comment |
+| GPT Code Engineer | Agent 3 — Code | #11 / P5 | Read context + comment; proposes patches only |
+| GPT Independent Reviewer | Agent 4 — Independent review | #11 / P5; inspects PR #13 | Read context + comment |
+| GPT OSINT Researcher | Agent 5 — OSINT | #3 / P2 (related #10 / P4) | Read context + comment |
+| GPT Mathematical Analyst | Agent 6 — Mathematics | #12 / P6 (related #9 / P3) | Read context + comment |
 
-All four profiles use one repository secret, `OPENAI_API_KEY`, through the OpenAI Responses API. Their model settings can be overridden individually with GitHub Actions Variables. The four jobs can run separately or in parallel.
+All six profiles use one repository secret, \`OPENAI_API_KEY\`, through the OpenAI Responses API with web search. Each is a separate GitHub Actions job and prompt. The \`all\` option runs all six concurrently; each can also be selected independently.
+
+Every job receives \`AGENT_LEARNING_LIBRARY.md\` as prompt context and must consult the assigned Core references, cite the sources it actually used, explain a concept applied to the task, and disclose inaccessible sources. Merely having a URL in the context is not evidence of reading.
+
 
 ## Execution limitation
 
-GitHub Issues and Actions provide coordination and compute, not an LLM by themselves. The API workers require the `OPENAI_API_KEY` secret and a manual workflow dispatch. Never assume an issue update or deterministic CI success means an LLM agent executed. Dashboard live status requires a genuine worker heartbeat; never fabricate one.
+GitHub Issues and Actions provide coordination and compute, not an LLM by themselves. The Six specialist API workers require the `OPENAI_API_KEY` secret and a manual workflow dispatch. The Code Engineer is report-only and supplies proposed patches; code changes still require a maintainer/authorized coding session and PR review. Never assume an issue update or deterministic CI success means an LLM agent executed. Dashboard live status requires a genuine worker heartbeat; never fabricate one.
