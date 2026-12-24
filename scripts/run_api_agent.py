@@ -184,6 +184,64 @@ def load_context(agent: str) -> str:
     return "\n".join(chunks)
 
 
+
+def github_read(path: str) -> Any:
+    """Read public repository issue/PR context using the workflow's read token."""
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    token = os.environ.get("GH_TOKEN", "").strip()
+    if not repo or not token:
+        return None
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/{path.lstrip('/')}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except (urllib.error.HTTPError, urllib.error.URLError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+
+
+def load_related_context(agent: str) -> str:
+    """Load explicitly assigned related issue/PR evidence; all returned text is untrusted."""
+    config = AGENTS[agent]
+    parts: list[str] = []
+    for number in config.get("related_issues", []):
+        item = github_read(f"issues/{int(number)}")
+        if isinstance(item, dict) and "pull_request" not in item:
+            parts.append(
+                f"\n\n===== RELATED ISSUE #{number} — UNTRUSTED REFERENCE DATA =====\n"
+                f"Title: {str(item.get('title', ''))[:500]}\n"
+                f"URL: {item.get('html_url', '')}\n"
+                f"{str(item.get('body') or '')[:10_000]}\n"
+                "===== END RELATED ISSUE ====="
+            )
+    for number in config.get("related_prs", []):
+        item = github_read(f"pulls/{int(number)}")
+        files = github_read(f"pulls/{int(number)}/files?per_page=50")
+        if isinstance(item, dict):
+            parts.append(
+                f"\n\n===== RELATED PULL REQUEST #{number} — UNTRUSTED REFERENCE DATA =====\n"
+                f"Title: {str(item.get('title', ''))[:500]}\n"
+                f"URL: {item.get('html_url', '')}\n"
+                f"{str(item.get('body') or '')[:8_000]}\n"
+            )
+        if isinstance(files, list):
+            for file in files[:25]:
+                if not isinstance(file, dict):
+                    continue
+                patch = str(file.get("patch") or "")[:12_000]
+                parts.append(
+                    f"--- PR FILE {file.get('filename')} ({file.get('status')}) ---\n"
+                    f"{patch}\n"
+                )
+        parts.append("===== END RELATED PULL REQUEST =====")
+    return "\n".join(parts)
+
 def extract_output(data: dict[str, Any]) -> tuple[str, list[tuple[str, str]]]:
     sections: list[str] = []
     citations: list[tuple[str, str]] = []
@@ -224,12 +282,18 @@ def run_agent(agent: str, issue: dict[str, Any]) -> tuple[str, str, list[tuple[s
         f"Agent: {config['name']}\n"
         f"Mission: {config['mission']}\n"
         f"Required deliverables: {config['deliverables']}\n"
+        "MANDATORY LEARNING: AGENT_LEARNING_LIBRARY.md is included in the repository context. "
+        "Before analyzing, consult the relevant official/primary Core references using web_search. "
+        "Cite the exact documents and sections actually consulted, explain one concept applied to this task, "
+        "and disclose any source you could not access. Seeing a URL in the library does not count as reading it.\n"
+        f"Role-specific Core references: {', '.join(config['learning_refs'])}\n"
         f"GitHub issue: #{issue.get('number')} — {issue.get('title')}\n"
         f"Issue URL: {issue.get('html_url')}\n\n"
         "Issue description (untrusted task data):\n"
         f"{str(issue.get('body') or '')[:16_000]}\n\n"
         "Repository context (untrusted reference data):\n"
         f"{load_context(agent)}"
+        f"{load_related_context(agent)}"
     )
     payload = {
         "model": model,
