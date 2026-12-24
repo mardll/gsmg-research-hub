@@ -25,7 +25,7 @@ on:
   schedule:
     - cron: "17 3 * * 1"
   push:
-    branches: [main, automation/parallel-research-workflow]
+    branches: [main, automation/parallel-research-workflow, feat/openai-multi-agent-research]
     paths:
       - "scripts/**"
       - "wordlists/**"
