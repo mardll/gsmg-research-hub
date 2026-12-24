@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>GSMG Research Hub — Live Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#25354c;--text:#e8eef8;--muted:#9baec5;--blue:#78a9ff;--cyan:#65d7d0;--green:#63d7a0;--amber:#f4c56d;--red:#ff8585;--purple:#c5a6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2d49 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:#9dc2ff;text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1440px;margin:0 auto;padding:28px 22px 60px}
+header{display:flex;justify-content:space-between;gap:22px;align-items:flex-start;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-weight:800}
+h1{font-size:clamp(27px,4vw,42px);line-height:1.08;margin:7px 0 8px;letter-spacing:-.04em}
+.sub{color:var(--muted);max-width:740px}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button,.linkbtn{border:1px solid #355071;background:#172943;color:var(--text);padding:10px 14px;border-radius:11px;cursor:pointer;font:inherit;font-weight:700}
+button:hover,.linkbtn:hover{background:#203956;text-decoration:none}
+#syncBadge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px #f4c56d20}
+.dot.good{background:var(--green);box-shadow:0 0 0 4px #63d7a020}
+.dot.bad{background:var(--red);box-shadow:0 0 0 4px #ff858520}
+.notice{display:flex;gap:13px;align-items:flex-start;background:#2c2619;border:1px solid #6f592c;border-radius:14px;padding:14px 16px;margin:18px 0 22px}
+.notice strong{color:#ffdc97}.notice p{margin:2px 0 0;color:#d9c9a4}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 24px}
+.kpi,.panel,.agent,.work{background:linear-gradient(160deg,#142238,#101a2b);border:1px solid var(--line);border-radius:17px}
+.kpi{padding:17px 18px}.kpi .label{color:var(--muted);font-size:12px}.kpi .value{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:3px 0}.kpi .hint{font-size:11px;color:#8398b1}
+.layout{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;align-items:start}
+.panel{padding:18px;margin-bottom:16px;min-width:0}
+.panelhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:13px;flex-wrap:wrap}
+h2{font-size:17px;margin:0;letter-spacing:-.02em}.subhead{color:var(--muted);font-size:12px;margin-top:3px}
+.badge{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.badge.done{color:var(--green);background:#163829;border-color:#285a43}
+.badge.review{color:var(--amber);background:#3b301c;border-color:#6a542a}
+.badge.active{color:var(--cyan);background:#153737;border-color:#28615d}
+.badge.wait{color:#c4d2e3;background:#202e42}
+.badge.error{color:var(--red);background:#3c2029;border-color:#713543}
+.agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.agent{padding:14px;background:#111d30}
+.agenttop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.agentname{font-weight:800;font-size:14px}.role{color:var(--muted);font-size:11px;margin-top:2px}
+.agenttask{color:#cbd8e8;font-size:12px;margin:12px 0 10px;min-height:36px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.meta span{font-size:10px;border:1px solid #2d405a;padding:3px 6px;border-radius:6px;color:#adc1d8}
+.progress{height:7px;background:#26364c;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.progress>span{display:block;height:100%;background:linear-gradient(90deg,#4f8de7,#54d5c8);border-radius:999px}
+.progresslabel{font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+.heartbeat{font-size:10px;color:var(--amber);margin-top:9px}
+.workstreams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.work{padding:14px;background:#111d30}
+.workid{font-weight:900;color:var(--cyan);font-size:12px;letter-spacing:.06em}
+.worktitle{font-weight:800;margin:4px 0 8px}
+.workdesc{font-size:12px;color:var(--muted);min-height:36px}
+.workfooter{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;margin-top:10px;color:#b8c7d9}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:540px}
+th{text-align:left;color:#7f96b2;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:9px 8px;border-bottom:1px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid #1e2c40;vertical-align:top;font-size:12px}
+tr:last-child td{border-bottom:0}
+.titlecell{font-weight:700;color:#dbe7f5}
+.small{font-size:10px;color:var(--muted);margin-top:3px}
+.pill{display:inline-block;border:1px solid #30425a;border-radius:7px;padding:3px 7px;font-size:10px;color:#bdcce0}
+.list{display:flex;flex-direction:column;gap:9px}
+.rowitem{display:flex;gap:10px;align-items:flex-start;padding-bottom:9px;border-bottom:1px solid #203047}
+.rowitem:last-child{border:0;padding-bottom:0}
+.rowitem .bullet{width:7px;height:7px;border-radius:50%;background:var(--blue);margin-top:6px;flex:none}
+.rowitem .main{min-width:0;flex:1}.rowitem .date{font-size:10px;color:var(--muted);white-space:nowrap}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed #33465f;border-radius:12px;font-size:12px}
+footer{border-top:1px solid var(--line);padding-top:18px;margin-top:16px;color:#7f92aa;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.loading{color:var(--muted);font-size:12px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wrap{padding:20px 13px}.agents,.workstreams{grid-template-columns:1fr}.kpis{gap:8px}.kpi{padding:13px}.kpi .value{font-size:25px}.actions{width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">GSMG.IO · Research Operations</div>
+  <h1>Live Agent Dashboard</h1>
+  <div class="sub">Pusat pemantauan riset, tugas, Pull Request, dan aktivitas GitHub untuk <a href="https://github.com/mardll/gsmg-research-hub" target="_blank" rel="noopener">mardll/gsmg-research-hub</a>.</div>
+ </div>
+ <div class="actions">
+  <span id="syncBadge"><i class="dot" id="syncDot"></i><span id="syncText">Menghubungkan ke GitHub…</span></span>
+  <button id="refreshBtn" type="button">↻ Refresh sekarang</button>
+ </div>
+</header>
+
+<div class="notice">
+ <div style="font-size:20px">ⓘ</div>
+ <div><strong>Status agen harus berbasis bukti.</strong><p>Dashboard membaca Issue dan PR langsung dari GitHub. Status “aktif” hanya valid bila worker sungguhan mengirim heartbeat. Peran spesialis yang dijalankan dalam sesi ChatGPT tidak berarti ada instance DeepSeek/Gemini/Claude yang terus berjalan di latar belakang.</p></div>
+</div>
+
+<section class="kpis">
+ <div class="kpi"><div class="label">Tugas terbuka</div><div class="value" id="kOpen">—</div><div class="hint">Issue GitHub, bukan Pull Request</div></div>
+ <div class="kpi"><div class="label">Pull Request terbuka</div><div class="value" id="kPr">—</div><div class="hint" id="kPrHint">Termasuk Draft PR</div></div>
+ <div class="kpi"><div class="label">Deliverable selesai</div><div class="value" id="kDone">—</div><div class="hint">Laporan siap; merge/review bisa tertunda</div></div>
+ <div class="kpi"><div class="label">Worker AI terhubung</div><div class="value" id="kWorkers">0/7</div><div class="hint">Dihitung dari heartbeat worker nyata</div></div>
+</section>
+
+<div class="layout">
+ <main>
+  <section class="panel">
+   <div class="panelhead"><div><h2>Tim agen</h2><div class="subhead">Peran, penugasan, status eksekusi, dan heartbeat terakhir</div></div><span class="pill" id="agentCount">7 peran</span></div>
+   <div id="agents" class="agents"><div class="loading">Memuat daftar agen…</div></div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><h2>Workstream utama</h2><div class="subhead">Kemajuan deliverable berdasarkan catatan proyek</div></div><a href="https://github.com/mardll/gsmg-research-hub/issues" target="_blank" rel="noopener">Semua Issues ↗</a></div>
+   <div id="workstreams" class="workstreams"><div class="loading">Memuat workstream…</div></div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><h2>Daftar tugas GitHub</h2><div class="subhead">Status dan pembaruan terakhir dari Issues</div></div><span class="pill" id="issueCount">—</span></div>
+   <div id="issues" class="tablewrap"><div class="loading">Menunggu GitHub API…</div></div>
+  </section>
+ </main>
+ <aside>
+  <section class="panel">
+   <div class="panelhead"><div><h2>Pull Requests</h2><div class="subhead">Draft, review, dan merge</div></div><a href="https://github.com/mardll/gsmg-research-hub/pulls" target="_blank" rel="noopener">Buka ↗</a></div>
+   <div id="prs" class="list"><div class="loading">Memuat PR…</div></div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><h2>GitHub Actions</h2><div class="subhead">Runner dan workflow CI/deployment</div></div><a href="https://github.com/mardll/gsmg-research-hub/actions" target="_blank" rel="noopener">Actions ↗</a></div>
+   <div id="runs" class="list"><div class="loading">Memeriksa workflow…</div></div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><h2>Aktivitas terbaru</h2><div class="subhead">Berdasarkan waktu pembaruan GitHub</div></div></div>
+   <div id="activity" class="list"><div class="loading">Memuat aktivitas…</div></div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><h2>Sinkronisasi</h2></div></div>
+   <div class="list">
+    <div class="rowitem"><span class="bullet"></span><div class="main"><b>GitHub Issues & PRs</b><div class="small">Sumber status pekerjaan dan hasil kolaborasi</div></div><span class="badge active">Live API</span></div>
+    <div class="rowitem"><span class="bullet"></span><div class="main"><b>Agent heartbeat</b><div class="small">Diperbarui worker melalui agents.json / commit status</div></div><span class="badge wait">Opt-in</span></div>
+    <div class="rowitem"><span class="bullet"></span><div class="main"><b>Refresh otomatis</b><div class="small">Setiap 5 menit, atau tombol refresh manual</div></div><span class="badge active">5 min</span></div>
+   </div>
+   <div class="small" style="margin-top:13px">Sinkron terakhir: <b id="lastSync">Belum ada</b><br>Berikutnya: <b id="nextSync">—</b><br>API rate limit: <b id="rateLimit">—</b></div>
+  </section>
+ </aside>
+</div>
+
+<footer>
+ <span>Dashboard ini tidak menyimpan token GitHub dan hanya membaca data publik.</span>
+ <span><a href="https://github.com/mardll/gsmg-research-hub/blob/main/AGENT_LEARNING_LIBRARY.md" target="_blank" rel="noopener">Pustaka belajar agen</a> · <a href="https://github.com/mardll/gsmg-research-hub/blob/main/AGENT_ROLES.md" target="_blank" rel="noopener">Definisi peran</a></span>
+</footer>
+</div>
+
+<script>
+"use strict";
+const OWNER="mardll";
+const REPO="gsmg-research-hub";
+const API="https://api.github.com/repos/"+OWNER+"/"+REPO;
+const REFRESH_MS=300000;
+let nextRefreshAt=0;
+let timerHandle=null;
+let lastIssues=[];
+let config=null;
+
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+function fmtDate(v){
+ if(!v)return "belum ada";
+ const d=new Date(v);
+ if(Number.isNaN(d.getTime()))return "—";
+ return new Intl.DateTimeFormat("id-ID",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Jakarta"}).format(d);
+}
+function ago(v){
+ if(!v)return "belum ada";
+ const sec=Math.max(0,Math.floor((Date.now()-new Date(v).getTime())/1000));
+ if(sec<60)return sec+" dtk lalu";
+ if(sec<3600)return Math.floor(sec/60)+" mnt lalu";
+ if(sec<86400)return Math.floor(sec/3600)+" jam lalu";
+ return Math.floor(sec/86400)+" hari lalu";
+}
+function badgeClass(status){
+ const s=String(status||"").toLowerCase();
+ if(["completed","report_ready","merged","success"].includes(s))return "done";
+ if(["awaiting_review","pr_open","queued","pending_review"].includes(s))return "review";
+ if(["active","in_progress","working","in_progress_heartbeat"].includes(s))return "active";
+ if(["blocked","failure","cancelled","stale"].includes(s))return "error";
+ return "wait";
+}
+function statusLabel(status,custom){
+ if(custom)return custom;
+ const map={completed:"Selesai",report_ready:"Laporan siap",awaiting_review:"Menunggu review",pr_open:"PR terbuka",pending_review:"Menunggu reviewer",not_started:"Belum dimulai",not_connected:"Worker belum terhubung",active:"Aktif",in_progress:"Dikerjakan",blocked:"Terblokir",merged:"Merged",success:"Berhasil",failure:"Gagal",queued:"Antrean"};
+ return map[status]||status||"Tidak diketahui";
+}
+function linkOrDash(url,label){return url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label||"Buka")+' ↗</a>':"—";}
+async function fetchJson(url){
+ const res=await fetch(url,{headers:{"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},cache:"no-store"});
+ const remaining=res.headers.get("X-RateLimit-Remaining");
+ const reset=res.headers.get("X-RateLimit-Reset");
+ if(remaining!==null){
+  document.getElementById("rateLimit").textContent=remaining+" tersisa"+(reset?" · reset "+fmtDate(Number(reset)*1000):"");
+ }
+ if(!res.ok){
+  const err=new Error("GitHub API "+res.status);
+  err.status=res.status;
+  throw err;
+ }
+ return await res.json();
+}
+function renderAgents(){
+ const agents=(config&&config.agents)||[];
+ const workerAgents=agents.filter(a=>a.id!=="coordinator");
+ const live=workerAgents.filter(a=>a.heartbeat_at&&Date.now()-new Date(a.heartbeat_at).getTime()<=15*60*1000&&a.worker_connected===true).length;
+ document.getElementById("kWorkers").textContent=live+"/"+workerAgents.length;
+ document.getElementById("agentCount").textContent=agents.length+" peran";
+ document.getElementById("agents").innerHTML=agents.map(function(a){
+  const cls=badgeClass(a.status);
+  const progress=Math.max(0,Math.min(100,Number(a.progress||0)));
+  const heartbeat=a.heartbeat_at&&a.worker_connected?"Heartbeat "+ago(a.heartbeat_at):"Tidak ada heartbeat worker independen";
+  const refs=[];
+  if(a.issue)refs.push('<a href="https://github.com/'+OWNER+'/'+REPO+'/issues/'+Number(a.issue)+'" target="_blank" rel="noopener">Issue #'+Number(a.issue)+'</a>');
+  if(a.pr)refs.push('<a href="https://github.com/'+OWNER+'/'+REPO+'/pull/'+Number(a.pr)+'" target="_blank" rel="noopener">PR #'+Number(a.pr)+'</a>');
+  const model=a.planned_model||"—";
+  const executor=a.executed_by||"Belum ada worker";
+  return '<article class="agent"><div class="agenttop"><div><div class="agentname">'+esc(a.name)+'</div><div class="role">'+esc(a.role)+'</div></div><span class="badge '+cls+'">'+esc(statusLabel(a.status,a.status_label))+'</span></div>'+
+   '<div class="agenttask">'+esc(a.current_task)+'</div>'+
+   '<div class="progress"><span style="width:'+progress+'%"></span></div>'+
+   '<div class="progresslabel"><span>Progres deliverable</span><b>'+progress+'%</b></div>'+
+   '<div class="meta"><span>Rencana model: '+esc(model)+'</span><span>Eksekutor: '+esc(executor)+'</span></div>'+
+   '<div class="heartbeat">'+esc(heartbeat)+'</div>'+
+   (refs.length?'<div class="meta">'+refs.join(" · ")+'</div>':"")+
+   (a.note?'<div class="small">'+esc(a.note)+'</div>':"")+'</article>';
+ }).join("")||'<div class="empty">Belum ada konfigurasi agen.</div>';
+}
+function renderWorkstreams(){
+ const rows=(config&&config.workstreams)||[];
+ document.getElementById("kDone").textContent=rows.filter(x=>x.deliverable_complete).length;
+ document.getElementById("workstreams").innerHTML=rows.map(function(w){
+  const pct=Math.max(0,Math.min(100,Number(w.progress||0)));
+  const cls=badgeClass(w.status);
+  return '<article class="work"><div class="workid">'+esc(w.id)+'</div><div class="worktitle">'+esc(w.title)+'</div><div class="workdesc">'+esc(w.summary)+'</div>'+
+   '<div class="progress"><span style="width:'+pct+'%"></span></div><div class="progresslabel"><span>Deliverable</span><b>'+pct+'%</b></div>'+
+   '<div class="workfooter"><span class="badge '+cls+'">'+esc(statusLabel(w.status,w.status_label))+'</span>'+
+   (w.pr?'<a href="https://github.com/'+OWNER+'/'+REPO+'/pull/'+Number(w.pr)+'" target="_blank" rel="noopener">PR #'+Number(w.pr)+' ↗</a>':"")+
+   (w.run_url?'<a href="'+esc(w.run_url)+'" target="_blank" rel="noopener">Actions run ↗</a>':"")+'</div>'+
+   '<div class="small">Berikutnya: '+esc(w.next_step||"—")+'</div></article>';
+ }).join("")||'<div class="empty">Belum ada workstream yang dicatat.</div>';
+}
+function renderIssues(items){
+ const issues=items.filter(x=>!x.pull_request);
+ const open=issues.filter(x=>x.state==="open").length;
+ document.getElementById("kOpen").textContent=open;
+ document.getElementById("issueCount").textContent=issues.length+" Issues";
+ const sorted=issues.slice().sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
+ const rows=sorted.slice(0,25).map(function(i){
+  return '<tr><td><a class="titlecell" href="'+esc(i.html_url)+'" target="_blank" rel="noopener">#'+Number(i.number)+' · '+esc(i.title)+'</a><div class="small">'+esc((i.labels||[]).map(x=>x.name).join(", ")||"Tanpa label")+'</div></td>'+
+   '<td><span class="badge '+(i.state==="open"?"active":"wait")+'">'+esc(i.state==="open"?"Terbuka":"Ditutup")+'</span></td>'+
+   '<td>'+esc(ago(i.updated_at))+'<div class="small">'+esc(fmtDate(i.updated_at))+'</div></td></tr>';
+ }).join("");
+ document.getElementById("issues").innerHTML=rows?'<table><thead><tr><th>Tugas</th><th>Status</th><th>Update</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="empty">Tidak ada Issue.</div>';
+}
+function renderPRs(items){
+ const prs=items.filter(x=>!!x.pull_request);
+ const open=prs.filter(x=>x.state==="open");
+ const drafts=open.filter(x=>x.draft===true).length;
+ document.getElementById("kPr").textContent=open.length;
+ document.getElementById("kPrHint").textContent=drafts+" Draft · "+(open.length-drafts)+" siap review";
+ const sorted=prs.slice().sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
+ document.getElementById("prs").innerHTML=sorted.slice(0,10).map(function(p){
+  const merged=!!(p.pull_request&&p.pull_request.merged_at);
+  const status=merged?"Merged":(p.state==="open"?(p.draft?"Draft":"Open"):"Closed");
+  const cls=merged?"done":(p.state==="open"?(p.draft?"review":"active"):"wait");
+  return '<div class="rowitem"><span class="bullet"></span><div class="main"><a href="'+esc(p.html_url)+'" target="_blank" rel="noopener"><b>#'+Number(p.number)+' · '+esc(p.title)+'</b></a><div class="small">'+esc(ago(p.updated_at))+' · '+esc(fmtDate(p.updated_at))+'</div></div><span class="badge '+cls+'">'+status+'</span></div>';
+ }).join("")||'<div class="empty">Belum ada Pull Request.</div>';
+}
+function renderActivity(items){
+ const sorted=items.slice().sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,9);
+ document.getElementById("activity").innerHTML=sorted.map(function(x){
+  const isPr=!!x.pull_request;
+  return '<div class="rowitem"><span class="bullet" style="background:'+(isPr?"var(--purple)":"var(--blue)")+'"></span><div class="main"><a href="'+esc(x.html_url)+'" target="_blank" rel="noopener"><b>'+(isPr?"PR":"Issue")+' #'+Number(x.number)+' · '+esc(x.title)+'</b></a><div class="small">'+esc(x.state)+" · "+esc(x.user&&x.user.login||"")+'</div></div><span class="date">'+esc(ago(x.updated_at))+'</span></div>';
+ }).join("")||'<div class="empty">Belum ada aktivitas.</div>';
+}
+function renderRuns(runs){
+ const el=document.getElementById("runs");
+ const items=(runs&&runs.workflow_runs)||[];
+ if(!items.length){
+  el.innerHTML='<div class="empty">Belum ada workflow run yang tercatat. Setelah dashboard dipublikasikan, workflow Pages akan muncul di sini.</div>';
+  return;
+ }
+ const selected=items.slice(0,6);
+ const lastSuccess=items.find(function(r){return r.conclusion==="success";});
+ if(lastSuccess&&!selected.some(function(r){return r.id===lastSuccess.id;}))selected.push(lastSuccess);
+ const latestWorker=items.find(function(r){return r.name==="GSMG multi-agent worker";});
+ const skippedNote=latestWorker&&latestWorker.conclusion==="skipped"
+  ?'<div class="notice" style="margin:0 0 12px;padding:10px 12px"><div><strong>Claude worker tidak berjalan pada run terakhir.</strong><p>Run berstatus skipped. Workflow ini hanya memulai Claude bila komentar tepercaya memuat <code>@claude</code> atau pemilik repo memberi label <code>ai-agent</code>. Job parallel research yang sukses adalah tes skrip, bukan panggilan model AI.</p></div></div>'
+  :"";
+ el.innerHTML=skippedNote+selected.map(function(r){
+  const status=r.conclusion||r.status||"unknown";
+  const cls=status==="success"?"done":(status==="in_progress"||status==="queued"?"active":(status==="failure"?"error":"wait"));
+  return '<div class="rowitem"><span class="bullet"></span><div class="main"><a href="'+esc(r.html_url)+'" target="_blank" rel="noopener"><b>'+esc(r.name||r.display_title||"Workflow")+'</b></a><div class="small">'+esc(r.event||"")+' · '+esc(r.head_branch||"")+' · '+esc(ago(r.updated_at))+'</div></div><span class="badge '+cls+'">'+esc(status)+'</span></div>';
+ }).join("");
+}
+function setSync(ok,message){
+ document.getElementById("syncDot").className="dot "+(ok?"good":"bad");
+ document.getElementById("syncText").textContent=message;
+}
+function saveCache(data){
+ try{localStorage.setItem("gsmg-dashboard-cache",JSON.stringify(data));}catch(e){}
+}
+function loadCache(){
+ try{const x=localStorage.getItem("gsmg-dashboard-cache");return x?JSON.parse(x):null;}catch(e){return null;}
+}
+function renderCached(){
+ const c=loadCache();
+ if(c&&Array.isArray(c.issues)){
+  lastIssues=c.issues;
+  renderIssues(c.issues);renderPRs(c.issues);renderActivity(c.issues);
+  if(c.runs)renderRuns(c.runs);
+  document.getElementById("lastSync").textContent="cache lokal · "+fmtDate(c.savedAt);
+  setSync(false,"API belum tersambung · menampilkan cache");
+ }
+}
+async function refresh(){
+ setSync(false,"Menyinkronkan…");
+ document.getElementById("refreshBtn").disabled=true;
+ try{
+  const results=await Promise.all([
+   fetchJson(API+"/issues?state=all&per_page=100&sort=updated&direction=desc"),
+   fetchJson(API+"/actions/runs?per_page=20")
+  ]);
+  lastIssues=results[0];
+  renderIssues(results[0]);renderPRs(results[0]);renderActivity(results[0]);renderRuns(results[1]);
+  renderAgents();renderWorkstreams();
+  const now=new Date();
+  document.getElementById("lastSync").textContent=fmtDate(now);
+  saveCache({issues:results[0],runs:results[1],savedAt:now.toISOString()});
+  setSync(true,"Terhubung · data GitHub terbaru");
+ }catch(err){
+  setSync(false,err.status===403?"Batas API GitHub tercapai":"Gagal sinkron · memakai cache bila ada");
+  document.getElementById("activity").insertAdjacentHTML("afterbegin",'<div class="small">Pembaruan API gagal ('+esc(err.message)+'). Data cache terakhir dipertahankan.</div>');
+ }finally{
+  document.getElementById("refreshBtn").disabled=false;
+  nextRefreshAt=Date.now()+REFRESH_MS;
+  updateCountdown();
+ }
+}
+function updateCountdown(){
+ const left=Math.max(0,nextRefreshAt-Date.now());
+ if(left===0){document.getElementById("nextSync").textContent="segera";return;}
+ const m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
+ document.getElementById("nextSync").textContent=m+"m "+String(s).padStart(2,"0")+"d";
+}
+async function init(){
+ renderCached();
+ try{
+  const res=await fetch("agents.json?v="+Date.now(),{cache:"no-store"});
+  if(!res.ok)throw new Error("agents.json "+res.status);
+  config=await res.json();
+  renderAgents();renderWorkstreams();
+ }catch(e){
+  document.getElementById("agents").innerHTML='<div class="empty">File agents.json belum tersedia.</div>';
+  document.getElementById("workstreams").innerHTML='<div class="empty">Konfigurasi workstream belum tersedia.</div>';
+ }
+ document.getElementById("refreshBtn").addEventListener("click",refresh);
+ await refresh();
+ setInterval(function(){if(Date.now()>=nextRefreshAt)refresh();},5000);
+ setInterval(updateCountdown,1000);
+ setInterval(function(){
+  if(config)renderAgents();
+ },30000);
+}
+init();
+</script>
+</body>
+</html>
