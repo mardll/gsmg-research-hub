@@ -73,6 +73,12 @@ There were 1,389 PKCS#7-valid outputs (702 SalPhaseIon; 687 Cosmic), but their p
 
 CI: [run 51532254333](https://github.com/mardll/gsmg-research-hub/actions/runs/51532254333); artifact: [naddiseo-fork-audit.zip](https://github.com/mardll/gsmg-research-hub/actions/runs/51532254333/artifacts/17745333596). Script: `tools/sweep_issue115_tails.py`.
 
+### Full-spiral candidate expansion
+
+The AES follow-up was broadened to include both the 20-symbol tail and its full 30-symbol `BYTENPHASE...` output for each of the 43,680 compatible keys. Total search: 87,360 candidate texts × two public blobs × two passphrase forms × two EVP digests = **698,880 AES trials**.
+
+Result: 2,858 padding-valid outputs, max printable fraction 55.70%, none at or above 60%, none passing the >85% printable screen, and zero prize-address matches. See [CI run 51533023667](https://github.com/mardll/gsmg-research-hub/actions/runs/51533023667) and [artifact](https://github.com/mardll/gsmg-research-hub/actions/runs/51533023667/artifacts/17746610760).
+
 ## Updated disposition
 
 The Naddiseo notebook sample and the new Issue #115 lead have now been recorded. No verified SalPhaseIon password, full AES plaintext structure, Third Door preimage, or prize private key has been found. Keep P2 open; the next useful step is to justify the exact FAED prefix/9-group/6×5 spiral from an independent puzzle clue, then decide whether the 20-symbol tail has a source-supported interpretation.
