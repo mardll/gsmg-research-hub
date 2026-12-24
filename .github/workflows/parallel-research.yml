@@ -107,21 +107,28 @@ jobs:
         working-directory: pr93
         shell: bash
         run: |
+          if [ ! -f joint_attack.log ]; then
+            {
+              echo "### PR #93 joint AES sweep"
+              echo
+              echo "- Result: not run because an earlier P0 validation step failed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           python - <<'PY'
-          import pathlib, re
-          p = pathlib.Path("joint_attack.log")
-          log = p.read_text(errors="replace") if p.exists() else ""
+          import pathlib, re, sys
+          log = pathlib.Path("joint_attack.log").read_text(errors="replace")
           match = re.search(r"done[.] tested ([0-9]+) decode-forms", log)
           hits = log.count("[+++ SOLVED")
           if not match:
-              raise SystemExit("Could not parse test count; inspect the full log.")
+              print("Could not parse test count; inspect joint_attack.log", file=sys.stderr)
+              sys.exit(1)
           count = match.group(1)
           print("decode_forms_tested =", count)
           print("reported_solved_hits =", hits)
-          pathlib.Path("run-counts.txt").write_text(
-              "decode_forms_tested=" + count + "\\n" +
-              "reported_solved_hits=" + str(hits) + "\\n"
-          )
+          with pathlib.Path("run-counts.txt").open("w", encoding="utf-8") as out:
+              print("decode_forms_tested=" + count, file=out)
+              print("reported_solved_hits=" + str(hits), file=out)
           PY
           source run-counts.txt
           {
