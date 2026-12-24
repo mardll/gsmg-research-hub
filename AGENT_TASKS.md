@@ -29,20 +29,20 @@ Repository: https://github.com/mardll/gsmg-research-hub
 - **Acceptance:** clean reproducible command, logs, test vectors, and independent confirmation or correction of the 0-hit claim.
 
 ### P1 — Audit the local oracle scripts
-- **Owner:** Claude Code / Python implementation; ChatGPT reviews independently.
+- **Owner:** GPT Independent Auditor reviews the code; maintainer or authorized coding session implements changes.
 - **Status:** Static inspection only; self-tests have not been executed in this review.
 - **Files:** `scripts/gsmg_lock_oracle.py`, `scripts/gsmg_third_door.py`.
 - **Tasks:** run both `--selftest`; compare outputs against upstream `floflo777/open-crypto-puzzles`; verify secp256k1, Base58Check, RIPEMD160, AES KDF/padding, compressed and uncompressed address handling; check all edge cases and document dependency versions.
 - **Acceptance:** self-test output attached to the log, plus test vectors and any differences from upstream.
 
 ### P2 — Find the maintained community fork
-- **Owner:** Gemini / web research agent.
+- **Owner:** GPT OSINT Researcher.
 - **Status:** Link identified in a PR comment; not yet audited.
 - **Lead:** https://github.com/Naddiseo/gsmgio-5btc-puzzle
 - **Tasks:** inspect its README, tested-candidate records, latest commits, and whether PR #93's work or conclusions are discussed. Report only original, non-duplicated leads.
 
 ### P3 — Third Door new hypotheses
-- **Owner:** Gemini (independent ideas), ChatGPT (formalisation), Claude Code (tests).
+- **Owner:** GPT Puzzle Investigator (independent ideas), ChatGPT coordinator (formalisation), GPT Independent Auditor (review).
 - **Status:** Existing script covers documented constructions; no new verified construction.
 - **Target:** `1NULY7DhzuNvSDtPkFzNo6oRTZQWBqXNE9`.
 - **Tasks:** derive hypotheses from official puzzle artifacts, not random phrase generation; specify transformation before testing; avoid repeating the >25M tested textual candidates reported upstream.
@@ -79,10 +79,10 @@ Repository: https://github.com/mardll/gsmg-research-hub
 
 ## Suggested division of labour
 
-- **ChatGPT:** cryptanalytic reasoning, independent validation, experiment design, and review of claims.
-- **Claude Code:** reproducible Python implementation, test harnesses, performance profiling, and commits.
-- **Gemini:** independent literature/community research and alternative hypotheses.
-- **GitHub Copilot:** local code review, tests, and refactoring suggestions.
-- **Human maintainer:** approve merges, confirm provenance, and control repository access.
+- **ChatGPT coordinator:** cryptanalytic reasoning, experiment design, synthesis, and review of claims.
+- **GPT Independent Auditor:** review reproducible Python tooling, test harnesses, and candidate coverage. API agents are report-only; the maintainer or authorized coding session handles code changes.
+- **GPT OSINT Researcher / GPT Puzzle Investigator:** independent primary-source research, provenance, and falsifiable alternative hypotheses.
+- **GPT Independent Auditor:** local-code review suggestions and test-coverage audits; actual tests must run in CI.
+- **Human maintainer:** configure OPENAI_API_KEY, approve merges, confirm provenance, and control repository access.
 
 Agents should claim a task by adding their handle, date, and branch/commit to the relevant section. Do not assume another AI can see this repository unless it has been explicitly connected or given the repository URL and access.
