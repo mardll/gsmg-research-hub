@@ -148,7 +148,7 @@ jobs:
           curl --fail --silent --show-error --location "$BASE/cosmic_blob.txt" -o faed-sweep/cosmic_blob.txt
           test "$(git hash-object faed-sweep/salphaseion_blob.txt)" = "67163fb3c398f3b854a06c2dc656bdeb09054561"
           test "$(git hash-object faed-sweep/cosmic_blob.txt)" = "88296e78fdb03da5e55a97690bd4ac0fe756a396"
-      - name: Test all 43,680 FAED tails against both public blobs
+      - name: Test all FAED tails and full spirals against both public blobs
         run: |
           python tools/sweep_issue115_tails.py \
             --candidate-script tools/audit_issue115_bytenphase.py \
