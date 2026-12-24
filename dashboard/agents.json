@@ -58,14 +58,14 @@
       "planned_model": "Claude Code",
       "executed_by": "ChatGPT session (peran logis)",
       "status": "report_ready",
-      "status_label": "Dashboard disiapkan · PR pending",
+      "status_label": "Draft PR #19 · dashboard ready",
       "current_task": "Membangun dashboard statis yang menarik status Issues/PR dan heartbeat agen dari GitHub.",
       "progress": 100,
       "issue": null,
       "pr": null,
       "worker_connected": false,
       "heartbeat_at": null,
-      "note": "Website belum live sampai PR dashboard digabung dan GitHub Pages diaktifkan."
+      "note": "PR #19 must be merged and Pages source set to GitHub Actions before the public dashboard URL is live."
     },
     {
       "id": "auditor",
@@ -91,7 +91,7 @@
       "executed_by": "ChatGPT session (peran logis)",
       "status": "report_ready",
       "status_label": "Laporan siap · PR #15",
-      "current_task": "Audit tested.md/leads.md, provenance sumber, cakupan pencarian, dan ketidaksesuaian 11.473 plaintext.",
+      "current_task": "Audit floflo sources (P4) and synthesize maintained-fork inventory (P2); report is in PR #15 and focused fork findings are in EXPERIMENT_LOG.md.",
       "progress": 100,
       "issue": 10,
       "pr": 15,
@@ -164,13 +164,13 @@
       "title": "Maintained fork automated inventory",
       "status": "report_ready",
       "status_label": "17 files indexed · synthesis pending",
-      "progress": 65,
+      "progress": 80,
       "deliverable_complete": false,
       "issue": 3,
       "pr": 14,
       "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345",
-      "summary": "Automated scan indexed 17 files from Naddiseo/gsmgio-5btc-puzzle without tree truncation and published a JSON/Markdown artifact.",
-      "next_step": "Manually review the generated inventory, pin relevant files, and deduplicate actionable leads."
+      "summary": "17 files indexed; four high-signal unverified notes were manually read. Yellow/Blue restates URL LSB; 1141 yields no result; EO11110 remains speculative; fefefe parity only explains a community comment.",
+      "next_step": "Review remaining notebook evidence and compare any new, sourced clue with existing ledgers before proposing a test."
     },
     {
       "id": "P3",
