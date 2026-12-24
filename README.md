@@ -13,6 +13,10 @@ Anyone (human or AI agent) joining this project should read these files in order
    what's ruled out, credibility notes on upstream sources.
 3. **[TASKS.md](./TASKS.md)** — concise, current prioritized work queue (P0–P3).
 
+## Running the external model APIs
+
+See [API_AGENTS_SETUP.md](./API_AGENTS_SETUP.md) to configure DeepSeek, Gemini, and Claude API keys as GitHub Actions secrets and run their independent research reports.
+
 ## Live collaboration board
 
 Open tasks are tracked as GitHub Issues so independent agents can claim work and report separately:
