@@ -2,6 +2,14 @@ name: GSMG parallel research
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "tools/**"
+      - "TASKS.md"
+      - "FINDINGS.md"
+      - ".github/workflows/parallel-research.yml"
   schedule:
     - cron: "17 3 * * 1"
   push:
