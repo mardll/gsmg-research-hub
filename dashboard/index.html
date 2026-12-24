@@ -233,7 +233,8 @@ function renderWorkstreams(){
   return '<article class="work"><div class="workid">'+esc(w.id)+'</div><div class="worktitle">'+esc(w.title)+'</div><div class="workdesc">'+esc(w.summary)+'</div>'+
    '<div class="progress"><span style="width:'+pct+'%"></span></div><div class="progresslabel"><span>Deliverable</span><b>'+pct+'%</b></div>'+
    '<div class="workfooter"><span class="badge '+cls+'">'+esc(statusLabel(w.status,w.status_label))+'</span>'+
-   (w.pr?'<a href="https://github.com/'+OWNER+'/'+REPO+'/pull/'+Number(w.pr)+'" target="_blank" rel="noopener">PR #'+Number(w.pr)+' ↗</a>':"")+'</div>'+
+   (w.pr?'<a href="https://github.com/'+OWNER+'/'+REPO+'/pull/'+Number(w.pr)+'" target="_blank" rel="noopener">PR #'+Number(w.pr)+' ↗</a>':"")+
+   (w.run_url?'<a href="'+esc(w.run_url)+'" target="_blank" rel="noopener">Actions run ↗</a>':"")+'</div>'+
    '<div class="small">Berikutnya: '+esc(w.next_step||"—")+'</div></article>';
  }).join("")||'<div class="empty">Belum ada workstream yang dicatat.</div>';
 }
@@ -278,7 +279,14 @@ function renderRuns(runs){
   el.innerHTML='<div class="empty">Belum ada workflow run yang tercatat. Setelah dashboard dipublikasikan, workflow Pages akan muncul di sini.</div>';
   return;
  }
- el.innerHTML=items.slice(0,7).map(function(r){
+ const selected=items.slice(0,6);
+ const lastSuccess=items.find(function(r){return r.conclusion==="success";});
+ if(lastSuccess&&!selected.some(function(r){return r.id===lastSuccess.id;}))selected.push(lastSuccess);
+ const latestWorker=items.find(function(r){return r.name==="GSMG multi-agent worker";});
+ const skippedNote=latestWorker&&latestWorker.conclusion==="skipped"
+  ?'<div class="notice" style="margin:0 0 12px;padding:10px 12px"><div><strong>Claude worker tidak berjalan pada run terakhir.</strong><p>Run berstatus skipped. Workflow ini hanya memulai Claude bila komentar tepercaya memuat <code>@claude</code> atau pemilik repo memberi label <code>ai-agent</code>. Job parallel research yang sukses adalah tes skrip, bukan panggilan model AI.</p></div></div>'
+  :"";
+ el.innerHTML=skippedNote+selected.map(function(r){
   const status=r.conclusion||r.status||"unknown";
   const cls=status==="success"?"done":(status==="in_progress"||status==="queued"?"active":(status==="failure"?"error":"wait"));
   return '<div class="rowitem"><span class="bullet"></span><div class="main"><a href="'+esc(r.html_url)+'" target="_blank" rel="noopener"><b>'+esc(r.name||r.display_title||"Workflow")+'</b></a><div class="small">'+esc(r.event||"")+' · '+esc(r.head_branch||"")+' · '+esc(ago(r.updated_at))+'</div></div><span class="badge '+cls+'">'+esc(status)+'</span></div>';
@@ -310,7 +318,7 @@ async function refresh(){
  try{
   const results=await Promise.all([
    fetchJson(API+"/issues?state=all&per_page=100&sort=updated&direction=desc"),
-   fetchJson(API+"/actions/runs?per_page=10")
+   fetchJson(API+"/actions/runs?per_page=20")
   ]);
   lastIssues=results[0];
   renderIssues(results[0]);renderPRs(results[0]);renderActivity(results[0]);renderRuns(results[1]);
