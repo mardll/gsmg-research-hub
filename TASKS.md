@@ -31,7 +31,7 @@ first. Detailed agent ownership and acceptance criteria are in [AGENT_TASKS.md](
 - [ ] Manually synthesize the findings from the generated JSON/Markdown audit artifact and compare candidate records against existing project findings.
 - [ ] Report only new, attributable leads; avoid repeating previously tested candidates.
 
-**Status:** Automated inventory completed in Actions run #51568727345 (artifact ID 17759844475); human review and lead deduplication remain open.
+**Status:** Automated inventory completed in Actions run #51568727345 (17 files, no truncated tree); focused manual review of the four unverified notes also completed. Yellow/Blue counts restate the URL low bits; the 1141 offset idea says “Nothing found”; EO11110 remains speculative; fefefe parity explains a solver comment but its 104 coordinate does not match. No new candidate submitted. Full notebook reproduction and wider lead synthesis remain open.
 
 ## Priority 3 — Develop new Third Door hypotheses
 
