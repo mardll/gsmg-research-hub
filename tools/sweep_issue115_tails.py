@@ -187,11 +187,10 @@ def scan_private_key_windows(plaintext: bytes, blob_name: str) -> list[dict[str,
     found = []
     seen: set[str] = set()
 
-    # Only test aligned 32-byte fields in the short 96-byte SalPhaseIon envelope.
-    # Scanning every sliding window through every random padding false-positive
-    # would cause millions of needless elliptic-curve multiplications.
-    if blob_name == "salphaseion" and len(plaintext) <= 256:
-        for offset in range(0, len(plaintext) - 31, 32):
+    # These are short (<=79-byte) CBC plaintexts. Check every 32-byte window
+    # because a final key need not begin on an aligned boundary.
+    if blob_name in {"salphaseion", "terminal_phase3_2"} and len(plaintext) <= 256:
+        for offset in range(max(0, len(plaintext) - 31)):
             scalar = plaintext[offset:offset + 32]
             hit = address_for_scalar(scalar)
             if hit and hit[0] not in seen:
@@ -226,12 +225,17 @@ def main() -> int:
     parser.add_argument("--candidate-script", type=Path, required=True)
     parser.add_argument("--salphaseion-blob", type=Path, required=True)
     parser.add_argument("--cosmic-blob", type=Path, required=True)
+    parser.add_argument("--terminal-blob", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("faed-tail-aes-sweep.json"))
     args = parser.parse_args()
 
     module = load_tail_module(args.candidate_script)
     candidates = generate_all_candidates(module)
-    blob_paths = {"salphaseion": args.salphaseion_blob, "cosmic": args.cosmic_blob}
+    blob_paths = {
+        "salphaseion": args.salphaseion_blob,
+        "cosmic": args.cosmic_blob,
+        "terminal_phase3_2": args.terminal_blob,
+    }
     blobs = {
         name: base64.b64decode("".join(path.read_text(encoding="ascii").split()), validate=True)
         for name, path in blob_paths.items()
@@ -241,6 +245,20 @@ def main() -> int:
             raise SystemExit(f"{name} blob failed envelope/length validation")
     if hashlib.sha256(blobs["salphaseion"]).hexdigest() != "9e2831e1b34b5f34796df47ccaf6530d48d371c61a6bff84d60db1064fa7a258":
         raise SystemExit("SalPhaseIon blob SHA-256 does not match the pinned artifact")
+    if hashlib.sha256(blobs["terminal_phase3_2"]).hexdigest() != "291dfd6f3e759ec2e272b35a00c24907da70c3e7a9291b4c13605c7b0b4f3de9":
+        raise SystemExit("Terminal Phase 3.2.2 blob SHA-256 does not match the pinned artifact")
+
+    # Known-positive control: the public small SalPhaseIon blob must decrypt
+    # under raw five-token password + EVP-MD5 to the reproducible 79-byte output.
+    control_password = b"matrixsumlistenterlastwordsbeforearchichoicethispasswordmatrixsumlist"
+    control_plaintext = decrypt_blob(blobs["salphaseion"], control_password, "md5")
+    if (
+        control_plaintext is None
+        or len(control_plaintext) != 79
+        or hashlib.sha256(control_plaintext).hexdigest()
+        != "1449a2178eea7c0e3fabac8c1ad2afa294be4fc1800c594a025a056e88c626bf"
+    ):
+        raise SystemExit("Known-positive EVP-MD5 / AES-CBC control failed")
 
     counters = Counter()
     hits = []
@@ -283,10 +301,17 @@ def main() -> int:
                         target_matches.extend(key_hits)
     summary = {
         "method": {
-            "candidate_space": "All unique 20-symbol FAED tails and corresponding full 30-symbol BYTENPHASE spirals consistent with the constrained key family",
+            "candidate_space": "All unique 20-symbol FAED tails and corresponding full 30-symbol BYTENPHASE spirals tested against the two side blobs and the final Phase 3.2.2 Blob 322",
             "tail_count": 43680,
             "candidate_types": ["tail20", "full_spiral30"],
             "candidate_text_count": len(candidates),
+            "known_positive_control": {
+                "blob": "salphaseion",
+                "password_form": "raw five-token concatenation",
+                "evp_digest": "MD5",
+                "plaintext_length": len(control_plaintext),
+                "plaintext_sha256": hashlib.sha256(control_plaintext).hexdigest(),
+            },
             "password_forms": ["raw UTF-8", "SHA256(candidate).hexdigest() ASCII"],
             "evp_digests": ["MD5", "SHA256"],
             "cipher": "AES-256-CBC / PKCS#7",
@@ -321,6 +346,8 @@ def main() -> int:
     print(json.dumps({
         "tail_count": 43680,
         "candidate_text_count": len(candidates),
+        "tested_blobs": list(blob_paths),
+        "known_positive_control": "PASS: raw five-token password + EVP-MD5 -> 79B / 1449a217...",
         "trials": total_trials,
         "padding_valid_total": len(hits),
         "target_prize_key_matches": len(target_matches),
