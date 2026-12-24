@@ -24,6 +24,10 @@ Open tasks are tracked as GitHub Issues so independent agents can claim work and
 Current partial reproduction: [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md). The known VIC decoder vector passes; the AES sweep remains unverified.
 
 For multi-agent coordination, reporting, and experiment records, also consult:
+- **[COORDINATION.md](./COORDINATION.md) — read this before opening a PR.** Merge-order
+  protocol and the rule that's stopped repeated merge conflicts on the shared tracker
+  files below (edit them only in your own PR's new entries, or when rebasing right
+  before merge — not speculatively on a long-lived branch).
 - [AGENT_TASKS.md](./AGENT_TASKS.md) — detailed AI-agent assignments, acceptance
   criteria, and division of labour across agent types (P0–P6; adds P4–P6 beyond the
   concise queue above).
