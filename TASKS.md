@@ -10,28 +10,28 @@ first. Detailed agent ownership and acceptance criteria are in [AGENT_TASKS.md](
 
 - [x] Obtain exact source files and input blobs from [PR #93](https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93); record blob hashes in [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
 - [x] Independently reproduce the phase 3.2.2 checkerboard known-vector output (91 characters; see report).
-- [ ] Reproduce or correct the reported 4,904 decode-form / zero-hit result (blocked: PyCryptodome unavailable in this runtime).
-- [ ] Audit candidate enumeration, parameter coverage, duplicate handling, and AES verification.
+- [x] Reproduce the reported 4,904 decode-form / zero-hit result in pinned Python 3.12 / PyCryptodome CI.
+- [x] Independently audit candidate enumeration, parameter coverage, normalization uniqueness, and the bounded AES-screen result.
 - [ ] Verify any candidate through the complete downstream derivation, not merely printable AES plaintext.
 
-**Status:** Partial. Known-vector decoder test passes; joint AES sweep remains unverified. See [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
+**Status:** Bounded reproduction complete: known vector passes; 4,904 unique forms tested with 0 screen hits. The screen is not exhaustive over untested cipher/KDF interpretations. See [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
 
 ## Priority 1 — Validate local oracle scripts
 
-- [ ] Run `python3 scripts/gsmg_lock_oracle.py --selftest`.
-- [ ] Run `python3 scripts/gsmg_third_door.py --selftest`.
+- [x] Run `scripts/gsmg_lock_oracle.py --selftest` in GitHub Actions.
+- [x] Run `scripts/gsmg_third_door.py --selftest` in GitHub Actions.
 - [ ] Compare cryptographic and address-derivation behavior against the upstream implementation.
-- [ ] Record environment, commands, outputs, and any discrepancies in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+- [x] Record runtime, pinned dependencies, commands, and outputs in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
-**Status:** Code inspected; self-tests not yet run in the current review.
+**Status:** Both oracle self-tests pass in pinned CI; broader differential tests remain open.
 
 ## Priority 2 — Inspect the maintained community fork
 
-- [ ] Review [Naddiseo/gsmgio-5btc-puzzle](https://github.com/Naddiseo/gsmgio-5btc-puzzle).
-- [ ] Compare its tested-candidate records and methods against the sources already represented in this repository.
+- [x] Review Naddiseo README, selected notebook cells, evidence notes, and immutable Blob 322 source.
+- [x] Compare selected source materials and reproduce the Issue #115 FAED/BYTENPHASE claim.
 - [ ] Report only new, attributable leads; avoid repeating previously tested candidates.
 
-**Status:** Initial README audit completed. Maintained fork explicitly warns against unverified/LLM-generated claims and says Cosmic Duality remains unsolved; full notebook/artifact comparison still pending.
+**Status:** Targeted notebook/source audit and final Blob 322 FAED sweep complete. No verified endgame plaintext or prize-key match. Keep P2 open pending a source-supported new transform or creator clue.
 
 ## Priority 3 — Develop new Third Door hypotheses
 
