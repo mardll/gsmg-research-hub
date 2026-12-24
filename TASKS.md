@@ -10,28 +10,28 @@ first. Detailed agent ownership and acceptance criteria are in [AGENT_TASKS.md](
 
 - [x] Obtain exact source files and input blobs from [PR #93](https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93); record blob hashes in [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
 - [x] Independently reproduce the phase 3.2.2 checkerboard known-vector output (91 characters; see report).
-- [ ] Reproduce or correct the reported 4,904 decode-form / zero-hit result (blocked: PyCryptodome unavailable in this runtime).
-- [ ] Audit candidate enumeration, parameter coverage, duplicate handling, and AES verification.
+- [x] Execute the original joint AES sweep unchanged in GitHub Actions with pinned PyCryptodome 3.23.0; recorded 4,904 decode-forms and 0 reported solved hits (run #51568727345).
+- [ ] Independently audit candidate enumeration, parameter coverage, duplicate handling, and AES verification.
 - [ ] Verify any candidate through the complete downstream derivation, not merely printable AES plaintext.
 
-**Status:** Partial. Known-vector decoder test passes; joint AES sweep remains unverified. See [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md).
+**Status:** Partial. The known-vector decoder passes and the original script's 4,904-form / 0-hit run has been reproduced on pinned inputs in GitHub Actions. The search remains bounded and still needs an independent coverage audit. See [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md) and [Actions run #51568727345](https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345).
 
 ## Priority 1 — Validate local oracle scripts
 
-- [ ] Run `python3 scripts/gsmg_lock_oracle.py --selftest`.
-- [ ] Run `python3 scripts/gsmg_third_door.py --selftest`.
-- [ ] Compare cryptographic and address-derivation behavior against the upstream implementation.
-- [ ] Record environment, commands, outputs, and any discrepancies in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+- [x] Run `python scripts/gsmg_lock_oracle.py --selftest` in GitHub Actions — `SELFTEST OK`.
+- [x] Run `python scripts/gsmg_third_door.py --selftest` in GitHub Actions — `SELFTEST OK`.
+- [ ] Compare cryptographic and address-derivation edge cases independently against the upstream implementation.
+- [x] Record environment, commands, outputs, and limitations in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
-**Status:** Code inspected; self-tests not yet run in the current review.
+**Status:** Both local self-tests pass on CPython 3.12.16 / cryptography 45.0.3. Independent upstream edge-case comparison remains open. See [Actions run #51568727345](https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345).
 
 ## Priority 2 — Inspect the maintained community fork
 
-- [ ] Review [Naddiseo/gsmgio-5btc-puzzle](https://github.com/Naddiseo/gsmgio-5btc-puzzle).
-- [ ] Compare its tested-candidate records and methods against the sources already represented in this repository.
+- [x] Run the automated fork inventory and evidence scan; it indexed 17 selected files with an untruncated repository tree.
+- [ ] Manually synthesize the findings from the generated JSON/Markdown audit artifact and compare candidate records against existing project findings.
 - [ ] Report only new, attributable leads; avoid repeating previously tested candidates.
 
-**Status:** Initial README audit completed. Maintained fork explicitly warns against unverified/LLM-generated claims and says Cosmic Duality remains unsolved; full notebook/artifact comparison still pending.
+**Status:** Automated inventory completed in Actions run #51568727345 (17 files, no truncated tree); focused manual review of the four unverified notes also completed. Yellow/Blue counts restate the URL low bits; the 1141 offset idea says “Nothing found”; EO11110 remains speculative; fefefe parity explains a solver comment but its 104 coordinate does not match. No new candidate submitted. Full notebook reproduction and wider lead synthesis remain open.
 
 ## Priority 3 — Develop new Third Door hypotheses
 
