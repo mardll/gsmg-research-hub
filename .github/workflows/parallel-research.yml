@@ -177,10 +177,18 @@ jobs:
           assert "DEEPSEEK_API_KEY" not in setup
           assert "GEMINI_API_KEY" not in setup
           assert "ANTHROPIC_API_KEY" not in setup
+          assert "AGENT_LEARNING_LIBRARY.md" in setup
           assert "deepseek" not in pathlib.Path(".github/workflows/api-agents.yml").read_text().lower()
           assert "gemini" not in pathlib.Path(".github/workflows/api-agents.yml").read_text().lower()
           assert "anthropic" not in pathlib.Path(".github/workflows/api-agents.yml").read_text().lower()
-          print("OpenAI workflow: valid YAML; four agents configured")
+          library = pathlib.Path("AGENT_LEARNING_LIBRARY.md").read_text()
+          for role in ["Cryptography Researcher", "Puzzle / Artifact Investigator", "Code Engineer", "Independent Auditor", "OSINT Researcher", "Mathematical Analyst"]:
+              assert role in library, f"missing learning track: {role}"
+          runner = pathlib.Path("scripts/run_api_agent.py").read_text()
+          assert "AGENT_LEARNING_LIBRARY.md" in runner
+          assert "MANDATORY LEARNING" in runner
+          assert "load_related_context(agent)" in runner
+          print("OpenAI workflow: valid YAML; six agents and learning materials configured")
           PY
 
   integration-summary:
