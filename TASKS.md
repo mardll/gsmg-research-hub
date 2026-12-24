@@ -29,7 +29,8 @@ first. Detailed agent ownership and acceptance criteria are in [AGENT_TASKS.md](
 
 - [x] Review Naddiseo README, selected notebook cells, evidence notes, and immutable Blob 322 source.
 - [x] Compare selected source materials and reproduce the Issue #115 FAED/BYTENPHASE claim.
-- [ ] Report only new, attributable leads; avoid repeating previously tested candidates.
+- [x] Test 349,441 direct FAED outputs against final Blob 322 with a positive control: 2,096,644 AES trials, no readable plaintext hit or prize-address match.
+- [x] Report only new, attributable leads; preserve the bounded negative result and avoid repeating previously tested candidates.
 
 **Status:** Targeted notebook/source audit and final Blob 322 FAED sweep complete. No verified endgame plaintext or prize-key match. Keep P2 open pending a source-supported new transform or creator clue.
 
