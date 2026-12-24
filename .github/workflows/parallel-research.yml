@@ -169,7 +169,7 @@ jobs:
           import pathlib
           import yaml
 
-          workflow = yaml.safe_load(pathlib.Path(".github/workflows/api-agents.yml").read_text())
+          workflow = yaml.load(pathlib.Path(".github/workflows/api-agents.yml").read_text(), Loader=yaml.BaseLoader)
           assert set(workflow["jobs"]) == {"crypto", "osint", "puzzle", "auditor"}
           assert "workflow_dispatch" in workflow
           setup = pathlib.Path("OPENAI_AGENTS_SETUP.md").read_text()
