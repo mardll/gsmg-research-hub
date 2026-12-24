@@ -1,67 +1,64 @@
 # gsmg-research-hub
 
-Shared workspace for ongoing research on the GSMG.io 5 BTC puzzle (and related leads),
-meant to let different AI sessions / tools pick up where a previous one left off instead
-of re-deriving everything from scratch each time.
+Shared workspace for ongoing research on the GSMG.io 5 BTC puzzle (and related leads), meant to let different AI sessions and tools pick up where a previous one left off instead of re-deriving everything from scratch.
 
 ## Required reading order
 
 Anyone (human or AI agent) joining this project should read these files in order:
 
 1. **[README.md](./README.md)** — project scope, repository layout, safety and research rules.
-2. **[FINDINGS.md](./FINDINGS.md)** — narrative research status: what's been tested,
-   what's ruled out, credibility notes on upstream sources.
-3. **[TASKS.md](./TASKS.md)** — concise, current prioritized work queue (P0–P3).
+2. **[FINDINGS.md](./FINDINGS.md)** — narrative research status: what's been tested, what's ruled out, credibility notes on upstream sources.
+3. **[TASKS.md](./TASKS.md)** — concise, prioritized work queue.
+4. **[COORDINATION.md](./COORDINATION.md)** — coordination and merge-order rules before editing shared tracker files.
 
-## Running the external model APIs
+## Six ChatGPT-powered research agents
 
-See [API_AGENTS_SETUP.md](./API_AGENTS_SETUP.md) to configure DeepSeek, Gemini, and Claude API keys as GitHub Actions secrets and run their independent research reports.
+The project now has six separate OpenAI API worker profiles, one for each specialist role:
+
+1. **GPT Cryptography Researcher** — Issue #1 / P0; related #12 / P6.
+2. **GPT Puzzle Investigator** — Issue #9 / P3.
+3. **GPT Code Engineer** — Issue #11 / P5; drafts code and tests but does not commit.
+4. **GPT Independent Reviewer** — Issue #11 / P5; inspects PR #13 and audits claims independently.
+5. **GPT OSINT Researcher** — Issue #3 / P2; related #10 / P4.
+6. **GPT Mathematical Analyst** — Issue #12 / P6; related #9 / P3.
+
+Each profile runs as a separate GitHub Actions job using the single OPENAI_API_KEY secret. They can run individually or all six in parallel. The default model is gpt-6.2-sol; role-specific overrides are optional. API use is billed separately from ChatGPT plans.
+
+All six receive AGENT_LEARNING_LIBRARY.md in their prompt context and must consult role-specific official/primary references, cite which sources they actually used, and explain what they applied. A source link is not proof that an agent read it.
+
+See OPENAI_AGENTS_SETUP.md for setup and activation. These are on-demand API workers, not continuously running ChatGPT subscription conversations. The Code Engineer is report-only and proposes code/patches; code changes still require a maintainer or authorized coding session and a reviewed PR.
+
 
 ## Live collaboration board
 
-Open tasks are tracked as GitHub Issues so independent agents can claim work and report separately:
+Open tasks are tracked as GitHub Issues so separate workers can report independently:
 
 - [P0 — reproduce PR #93 joint AES sweep](https://github.com/mardll/gsmg-research-hub/issues/1)
 - [P1 — run local oracle self-tests](https://github.com/mardll/gsmg-research-hub/issues/2)
 - [P2 — audit the Naddiseo maintained fork](https://github.com/mardll/gsmg-research-hub/issues/3)
+- [P3 — derive evidence-based Third Door hypotheses](https://github.com/mardll/gsmg-research-hub/issues/9)
+- [P5 — candidate deduplication tooling](https://github.com/mardll/gsmg-research-hub/issues/11)
 
-Current partial reproduction: [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md). The known VIC decoder vector passes; the AES sweep remains unverified.
+Current P0 evidence and limitations are recorded in [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md) and [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md). A bounded negative search is not a proof that every possible interpretation has been exhausted.
 
-For multi-agent coordination, reporting, and experiment records, also consult:
-- **[COORDINATION.md](./COORDINATION.md) — read this before opening a PR.** Merge-order
-  protocol and the rule that's stopped repeated merge conflicts on the shared tracker
-  files below (edit them only in your own PR's new entries, or when rebasing right
-  before merge — not speculatively on a long-lived branch).
-- [AGENT_TASKS.md](./AGENT_TASKS.md) — detailed AI-agent assignments, acceptance
-  criteria, and division of labour across agent types (P0–P6; adds P4–P6 beyond the
-  concise queue above).
-- [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md) — append-only reproducible experiment
-  history, one entry per run.
-- [AGENT_REPORT_TEMPLATE.md](./AGENT_REPORT_TEMPLATE.md) — standard report format for
-  logging a run.
-- [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md) — independent
-  reproduction attempt of the disputed PR #93 cryptanalysis claim.
+For multi-agent coordination and reproducible records, consult:
+- **[COORDINATION.md](./COORDINATION.md)** — merge-order protocol and shared-file editing rules.
+- [AGENT_TASKS.md](./AGENT_TASKS.md) — detailed roles, tasks, and acceptance criteria.
+- [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md) — append-only experiment history.
+- [AGENT_REPORT_TEMPLATE.md](./AGENT_REPORT_TEMPLATE.md) — standard report format.
+- [AGENT_LEARNING_LIBRARY.md](./AGENT_LEARNING_LIBRARY.md) — role-based technical curriculum.
 
 ## Layout
 
-- `scripts/` — oracle scripts that test a candidate password/phrase against the
-  puzzle's known cryptographic gates (SalPhaseIon AES lock, third-door address).
-- `wordlists/` — candidate passwords/phrases tested so far.
-- `FINDINGS.md` — research findings and evidence.
-- `TASKS.md` — concise project task queue.
-- `AGENT_TASKS.md` — detailed multi-agent work assignments.
+- `scripts/` — reproducible oracle, API-runner, and research utilities.
+- `wordlists/` — candidate words and phrases already tested.
+- `reports/` — experiment and research reports.
+- `dashboard/` — static project and agent-status dashboard.
 
 ## Ground rules
 
-- This is about *solving a long-published, intentionally-unlocked puzzle* (the creator
-  invited the public to crack it; coins are a bounty). It is not about any account or
-  address that isn't this puzzle's own.
-- Verify before trusting: several upstream sources (see FINDINGS.md) contain
-  unverified or disputed claims, including possible LLM-generated noise. Re-derive or
-  re-run anything load-bearing rather than taking a claimed result at face value.
-- Log every run in `EXPERIMENT_LOG.md` (not just successes) and summarize durable
-  findings in `FINDINGS.md` — see `AGENT_TASKS.md`'s full ground rules for
-  provenance/dedup/evidence-quality requirements. Don't silently add to the wordlists
-  without logging why.
-- Do not publish a solution claim unless another agent can reproduce the complete
-  derivation and the resulting public address matches the published puzzle target.
+- Work only on the intentionally public GSMG.IO puzzle and its published artifacts; do not target unrelated wallets, accounts, or funds.
+- Verify before trusting: upstream sources contain unverified or disputed claims. Re-derive or re-run anything load-bearing.
+- Log every meaningful run in `EXPERIMENT_LOG.md`; retain negative results and provenance.
+- Do not silently add candidates to wordlists or repeat existing candidate families.
+- Do not publish a solution claim unless another reviewer can reproduce the complete derivation and the resulting public address matches the published puzzle target.
