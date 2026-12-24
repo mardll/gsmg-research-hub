@@ -40,7 +40,7 @@ def load_tail_module(path: Path):
     return module
 
 
-def generate_all_tails(module) -> list[str]:
+def generate_all_candidates(module) -> list[tuple[str, str, str]]:
     text = module.FAED.upper()
     if len(text) != 570 or set(text) - set("ABCDEFGHI"):
         raise ValueError("FAED source assertion failed")
@@ -52,7 +52,7 @@ def generate_all_tails(module) -> list[str]:
     )
     fixed, options = module.derive_key_pair_options(grouped)
     pair_order = ((1, 2), (3, 4), (5, 6), (7, 8), (9, 10), (11, 0))
-    tails: set[str] = set()
+    output_by_tail: dict[str, str] = {}
     for choices in itertools.product(*(options[pair] for pair in pair_order)):
         key_values = dict(fixed)
         for (a, b), (ka, kb) in zip(pair_order, choices):
@@ -61,10 +61,16 @@ def generate_all_tails(module) -> list[str]:
         spiral, _matrix = module.decode_with_key(grouped, key_values)
         if spiral[:10] != "BYTENPHASE":
             raise AssertionError("Generated key does not satisfy the defining prefix")
-        tails.add(spiral[10:])
-    if len(tails) != 43680:
-        raise AssertionError(f"Expected 43,680 distinct tails; got {len(tails)}")
-    return sorted(tails)
+        output_by_tail[spiral[10:]] = spiral
+    if len(output_by_tail) != 43680:
+        raise AssertionError(f"Expected 43,680 distinct tails; got {len(output_by_tail)}")
+    candidates: list[tuple[str, str, str]] = []
+    for tail, full_spiral in sorted(output_by_tail.items()):
+        candidates.append(("tail20", tail, tail))
+        candidates.append(("full_spiral30", full_spiral, tail))
+    if len(candidates) != 87360 or len({x[1] for x in candidates}) != 87360:
+        raise AssertionError("Expected 87,360 distinct tail/full-spiral candidate strings")
+    return candidates
 
 
 def evp_bytes_to_key(password: bytes, salt: bytes, digest: str) -> tuple[bytes, bytes]:
@@ -223,7 +229,7 @@ def main() -> int:
     args = parser.parse_args()
 
     module = load_tail_module(args.candidate_script)
-    tails = generate_all_tails(module)
+    candidates = generate_all_candidates(module)
     blob_paths = {"salphaseion": args.salphaseion_blob, "cosmic": args.cosmic_blob}
     blobs = {
         name: base64.b64decode("".join(path.read_text(encoding="ascii").split()), validate=True)
@@ -240,10 +246,10 @@ def main() -> int:
     target_matches = []
     unique_plaintext_hashes = set()
     total_trials = 0
-    for tail in tails:
+    for candidate_type, candidate_text, tail in candidates:
         password_forms = {
-            "raw": tail.encode("ascii"),
-            "sha256_hex": hashlib.sha256(tail.encode("ascii")).hexdigest().encode("ascii"),
+            "raw": candidate_text.encode("ascii"),
+            "sha256_hex": hashlib.sha256(candidate_text.encode("ascii")).hexdigest().encode("ascii"),
         }
         for blob_name, raw in blobs.items():
             for form_name, password in password_forms.items():
@@ -259,6 +265,8 @@ def main() -> int:
                     printable = sum(32 <= byte <= 126 or byte in (9, 10, 13) for byte in plaintext) / max(1, len(plaintext))
                     key_hits = scan_private_key_windows(plaintext, blob_name)
                     record = {
+                        "candidate_type": candidate_type,
+                        "candidate_text": candidate_text,
                         "tail": tail,
                         "blob": blob_name,
                         "password_form": form_name,
@@ -274,8 +282,10 @@ def main() -> int:
                         target_matches.extend(key_hits)
     summary = {
         "method": {
-            "candidate_space": "All unique 20-symbol FAED tails consistent with YIN + BYTENPHASE",
-            "candidate_count": len(tails),
+            "candidate_space": "All unique 20-symbol FAED tails and corresponding full 30-symbol BYTENPHASE spirals consistent with the constrained key family",
+            "tail_count": 43680,
+            "candidate_types": ["tail20", "full_spiral30"],
+            "candidate_text_count": len(candidates),
             "password_forms": ["raw UTF-8", "SHA256(candidate).hexdigest() ASCII"],
             "evp_digests": ["MD5", "SHA256"],
             "cipher": "AES-256-CBC / PKCS#7",
@@ -308,7 +318,8 @@ def main() -> int:
     }
     args.output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
-        "candidate_count": len(tails),
+        "tail_count": 43680,
+        "candidate_text_count": len(candidates),
         "trials": total_trials,
         "padding_valid_total": len(hits),
         "target_prize_key_matches": len(target_matches),
