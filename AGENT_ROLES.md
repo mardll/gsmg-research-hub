@@ -57,9 +57,9 @@ Maintain candidate deduplication, experiment indexing, provenance, and append-on
 | GPT OSINT Researcher | Agent 5 — OSINT | #3 / P2 (related #10 / P4) | Read context + comment |
 | GPT Mathematical Analyst | Agent 6 — Mathematics | #12 / P6 (related #9 / P3) | Read context + comment |
 
-All six profiles use one repository secret, \`OPENAI_API_KEY\`, through the OpenAI Responses API with web search. Each is a separate GitHub Actions job and prompt. The \`all\` option runs all six concurrently; each can also be selected independently.
+All six profiles use one repository secret, `OPENAI_API_KEY`, through the OpenAI Responses API with web search. Each is a separate GitHub Actions job and prompt. The `all` option runs all six concurrently; each can also be selected independently.
 
-Every job receives \`AGENT_LEARNING_LIBRARY.md\` as prompt context and must consult the assigned Core references, cite the sources it actually used, explain a concept applied to the task, and disclose inaccessible sources. Merely having a URL in the context is not evidence of reading.
+Every job receives `AGENT_LEARNING_LIBRARY.md` as prompt context and must consult the assigned Core references, cite the sources it actually used, explain a concept applied to the task, and disclose inaccessible sources. Merely having a URL in the context is not evidence of reading.
 
 
 ## Execution limitation
