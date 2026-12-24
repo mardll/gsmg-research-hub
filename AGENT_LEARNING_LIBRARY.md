@@ -49,11 +49,12 @@ Purpose: give each specialist role a dependable set of references, a study seque
 
 **Core references**
 - [NIST FIPS 197 — Advanced Encryption Standard](https://csrc.nist.gov/pubs/fips/197/final) — authoritative AES specification. The 2023 update is editorial and does not change the AES algorithm.
-- [NIST FIPS 180-4 — Secure Hash Standard](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) — normative SHA-256/SHA-2 specification; use to distinguish exact digest behavior from library defaults.
+- [NIST FIPS 180-4 — Secure Hash Standard](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) — current final NIST SHA-2 specification; the NIST record notes a planned revision, so check its publication page before relying on a newer edition.
+- [NIST Cryptographic Algorithm Validation Program — Secure Hashing](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing) — SHA-256/SHA-2 validation scope and test-system references for checking known-answer behavior.
 - [RFC 2104 — HMAC](https://datatracker.ietf.org/doc/html/rfc2104) — the construction underlying HMAC-based KDF and message authentication.
 - [RFC 8018 — PKCS #5 v2.1](https://datatracker.ietf.org/doc/html/rfc8018) — password-based key derivation, including PBKDF2.
-- [OpenSSL EVP_BytesToKey manual](https://docs.openssl.org/master/man3/EVP_BytesToKey/) — exact legacy derivation of cipher key and IV from password bytes and salt; important for reproducing older OpenSSL conventions.
-- [OpenSSL enc manual](https://docs.openssl.org/master/man1/openssl-enc/) — command-line semantics for `-pass`, `-K`, `-iv`, `-md`, `-pbkdf2`, salt handling, and encoding.
+- [OpenSSL EVP_BytesToKey manual](https://docs.openssl.org/3.6/man3/EVP_BytesToKey/) — exact legacy derivation of cipher key and IV from password bytes and salt; important for reproducing older OpenSSL conventions.
+- [OpenSSL enc manual](https://docs.openssl.org/3.6/man1/openssl-enc/) — command-line semantics for `-pass`, `-K`, `-iv`, `-md`, `-pbkdf2`, salt handling, and encoding.
 - [Bitcoin Developer Guide — Wallets](https://developer.bitcoin.org/devguide/wallets.html) — private-key ranges, WIF, compression markers, and why compressed/uncompressed public keys create different P2PKH addresses.
 - [Bitcoin Developer Guide — Transactions](https://developer.bitcoin.org/devguide/transactions.html) — P2PKH, scriptPubKey, signature verification, and transaction data.
 - [SEC 2 — Recommended Elliptic Curve Domain Parameters](https://www.secg.org/SEC2-Ver-1.0.pdf) — published domain parameters for secp256k1, including p, G, n, and h; pin the exact curve parameters used by Bitcoin.
