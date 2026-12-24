@@ -297,8 +297,7 @@ def main() -> int:
         "padding_valid_total": len(hits),
         "unique_plaintext_sha256_count": len(unique_plaintext_hashes),
         "target_prize_key_matches": target_matches,
-        "padding_valid_samples": hits[:250],
-        "padding_valid_samples_truncated": len(hits) > 250,
+        "padding_valid_records": hits,
         "interpretation": (
             "PKCS#7 validity is only a weak screening event. No candidate is "
             "accepted unless it reveals a full secp256k1 scalar whose derived "
