@@ -21,81 +21,71 @@ COMMON_FILES = [
     "TASKS.md",
     "AGENT_TASKS.md",
     "AGENT_ROLES.md",
+    "AGENT_LEARNING_LIBRARY.md",
     "COORDINATION.md",
 ]
 ROLE_FILES = {
     "crypto": ["PR93_REPRODUCTION_REPORT.md", "P1_ORACLE_AUDIT.md"],
-    "osint": ["reports/P4_FLOFLO_AUDIT_2026-12-24.md"],
     "puzzle": ["reports/P3_THIRD_DOOR_EVIDENCE_AUDIT_2026-12-24.md"],
-    "auditor": ["scripts/check_new_candidates.py", "tests/test_candidate_dedup.py"],
+    "engineer": ["scripts/check_new_candidates.py", "tests/test_candidate_dedup.py"],
+    "reviewer": ["scripts/check_new_candidates.py", "tests/test_candidate_dedup.py", "EXPERIMENT_LOG.md"],
+    "osint": ["EXPERIMENT_LOG.md", "reports/P4_FLOFLO_AUDIT_2026-12-24.md"],
+    "math": ["reports/P6_CHAIN3_CHAIN4_REPRODUCIBILITY_2026-12-24.md", "reports/P3_THIRD_DOOR_EVIDENCE_AUDIT_2026-12-24.md"],
 }
 
-AGENTS: dict[str, dict[str, str]] = {
+AGENTS: dict[str, dict[str, Any]] = {
     "crypto": {
-        "name": "GPT Cryptanalyst",
+        "name": "GPT Cryptography Researcher",
         "default_model": "gpt-6.2-sol",
         "reasoning": "high",
-        "mission": (
-            "Independently audit P0: the PR #93 bounded checkerboard/AES endgame search. "
-            "Focus on search-space coverage, decode mappings, normalization, duplicates, "
-            "false positives, and complete downstream verification. The known run of 4,904 "
-            "forms with zero reported hits is the baseline; do not merely repeat it. Find a "
-            "specific discrepancy or prove the tested scope is accurately characterized."
-        ),
-        "deliverables": (
-            "Give a parameter-by-parameter coverage table, uncovered branches, test vectors, "
-            "and a minimal reproducible experiment. Clearly distinguish a bounded negative "
-            "result from an exhaustive search."
-        ),
-    },
-    "osint": {
-        "name": "GPT OSINT Researcher",
-        "default_model": "gpt-6.2-sol",
-        "reasoning": "high",
-        "mission": (
-            "Independently audit P2: the Naddiseo maintained GSMG community fork. The first "
-            "inventory already indexed 17 files and four high-signal unverified notes were "
-            "read. Do not repeat those summaries. Examine remaining notebooks, source history, "
-            "creator-authored references, and reproducible artifacts for genuinely new evidence."
-        ),
-        "deliverables": (
-            "Prioritize primary sources and immutable commit/blob links; provide dates, "
-            "provenance, exact artifact locations, contradictions, and a concise list of "
-            "new evidence or a reasoned no-new-lead conclusion."
-        ),
+        "learning_refs": ["NIST FIPS 197 — AES", "NIST FIPS 180-4 — SHA-256", "RFC 8018 — PBKDF2", "RFC 2104 — HMAC", "OpenSSL EVP_BytesToKey and enc manuals", "SEC 2 — secp256k1", "Bitcoin Developer Guide — Wallets and Transactions", "PyCryptodome API documentation"],
+        "mission": "Agent 1 — Cryptography Researcher. Audit AES, SHA-256, HMAC, KDFs, ECC/secp256k1, Base58Check, and decryption claims only where supported by public puzzle artifacts. Prioritize P0/P1 and collaborate on P6. Audit exact bytes, salt/IV conventions, KDF parameters, padding, curve parameters, scalar range, and downstream address verification. No blind algorithm/KDF combinations.",
+        "deliverables": "A claim-by-claim matrix of source evidence, exact byte inputs, primitive/mode/KDF, parameters, expected output, positive/negative controls, and verified/unverified status. Explain why valid padding or readable plaintext alone is not proof.",
+        "related_issues": [12],
     },
     "puzzle": {
         "name": "GPT Puzzle Investigator",
         "default_model": "gpt-6.2-sol",
         "reasoning": "high",
-        "mission": (
-            "Independently continue P3: investigate official GSMG artifacts and creator sources "
-            "for a falsifiable Third Door hypothesis. The target is the published puzzle address "
-            "recorded in the issue. Existing >25.5M textual candidate searches and the "
-            "unverified colour/prime/zeroing clue provenance gap are known baselines. Avoid "
-            "arbitrary phrase generation and do not repeat already tested candidate families."
-        ),
-        "deliverables": (
-            "Either identify an authenticated primary clue and derive an exact, testable "
-            "transformation with bounded parameters, or explain why the public evidence does "
-            "not yet justify a new experiment. Cite source dates and immutable references."
-        ),
+        "learning_refs": ["MIT Mystery Hunt — Resources for Beginners", "American Cryptogram Association — Resource Area and sample Cryptogram", "ExifTool documentation", "Bellingcat artifact verification methods", "Puzzling Stack Exchange — techniques as leads, not authority"],
+        "mission": "Agent 2 — Puzzle Investigator. Analyze creator-published clues, original puzzle artifacts, image/text metadata, encodings, ordering, classical cipher structures, and Third Door. Derive hypotheses from source objects. Existing large text-candidate searches and the disputed colour/prime/zeroing clue provenance gap are known; do not repeat them or invent arbitrary mappings.",
+        "deliverables": "An artifact inventory with hashes and provenance; falsifiable hypotheses with exact object, transformation, parameters, expected output, positive control, search bound, and failure condition—or a reasoned no-new-lead finding.",
+        "related_issues": [12],
     },
-    "auditor": {
-        "name": "GPT Independent Auditor",
+    "engineer": {
+        "name": "GPT Code Engineer",
         "default_model": "gpt-6.2-sol",
         "reasoning": "high",
-        "mission": (
-            "Independently audit P5 and draft PR #13's candidate-deduplication utility and tests. "
-            "Assess conservative normalization, UTF-8, Unicode, blank lines, CRLF, stable order, "
-            "missing paths, determinism, machine-readable counts, and whether source wordlists "
-            "remain untouched. You are a report-only reviewer in this workflow."
-        ),
-        "deliverables": (
-            "Provide a requirement-by-requirement pass/fail matrix, exact missing tests, "
-            "false-deduplication risks, recommended patches, and an accept/reject verdict. "
-            "Do not claim that tests were executed unless a linked CI run proves it."
-        ),
+        "learning_refs": ["Python Tutorial and hashlib/unittest/argparse", "pytest", "Hypothesis property-based testing", "PyCryptodome API documentation", "GitHub Actions — Python tests", "Python cProfile/timeit", "SQLite documentation"],
+        "mission": "Agent 3 — Code Engineer. Design reproducible Python scripts, test suites, bounded experiment harnesses, candidate deduplication, and evidence pipelines. Inspect P5 and PR #13. Propose robust code, tests, edge-case handling, deterministic output, profiling, and measured optimizations. Report-only: provide complete proposed code or a unified diff, but do not claim to have committed or run it.",
+        "deliverables": "Requirement-to-implementation matrix; proposed code or patch; unit/property-based tests; CLI examples; deterministic fixture; complexity/performance expectations; and exact CI command. Separate drafted code from code actually run by CI.",
+    },
+    "reviewer": {
+        "name": "GPT Independent Reviewer",
+        "default_model": "gpt-6.2-sol",
+        "reasoning": "high",
+        "learning_refs": ["ACM Artifact Review and Badging", "NIST FIPS 197 and FIPS 180-4", "RFC 8018 and RFC 2104", "pytest and Hypothesis", "GitHub status checks"],
+        "mission": "Agent 4 — Independent Reviewer. Independently challenge P5/PR #13 and the Code Engineer's proposed approach. Inspect actual PR changed-file patches supplied in context. Look for false deduplication, lossy normalization, UTF-8, CRLF, blank-line, missing-file, determinism, path, and test-coverage defects. Do not trust another agent's claim or say a test ran unless CI proves it.",
+        "deliverables": "Pass/fail matrix for each acceptance criterion; exact counterexamples and missing tests; risk ranking; independent reproduction plan; and accept/reject/revise verdict. State which source files and PR patch sections were inspected.",
+        "related_prs": [13],
+    },
+    "osint": {
+        "name": "GPT OSINT Researcher",
+        "default_model": "gpt-6.2-sol",
+        "reasoning": "high",
+        "learning_refs": ["Bellingcat Online Investigation Toolkit", "Internet Archive Wayback CDX Server API", "GitHub REST API — contents, commits, and history", "Bitcoin Developer Guide — Transactions", "Mempool.space REST API"],
+        "mission": "Agent 5 — OSINT Researcher. Audit public repositories, maintained forks, notebooks, creator statements, archived pages, discussions, and on-chain evidence. Continue P2 and cross-check P4. The 17-file inventory and four inspected unverified notes are the baseline; avoid repeating them. Prefer original and immutable sources over reposted summaries.",
+        "deliverables": "A source ledger with claim, author, publication/event/capture dates, URL, commit/blob SHA, supporting passage/artifact, confidence, contradictions, and genuinely new evidence or a reasoned no-new-lead result.",
+        "related_issues": [10],
+    },
+    "math": {
+        "name": "GPT Mathematical Analyst",
+        "default_model": "gpt-6.2-sol",
+        "reasoning": "high",
+        "learning_refs": ["MIT 6.042J — Mathematics for Computer Science", "MIT 18.783 — Elliptic Curves", "SEC 2 — secp256k1", "SageMath — elliptic curves over finite fields", "OEIS — sequences as leads, not proof"],
+        "mission": "Agent 6 — Mathematical Analyst. Formalize mathematical structure in the official puzzle: modular arithmetic, finite fields, combinatorics, transformations, indexing, sequence constraints, elliptic-curve arithmetic, and search-space estimates. Collaborate on P6 and P3, but separate mathematical deductions from visual/statistical coincidences. Avoid post-hoc pattern fishing.",
+        "deliverables": "Explicit definitions/domains/codomains, derivations, invariants, parameter ranges, search-space counts, equivalence rules, and falsifiable predictions with positive controls and failure criteria.",
+        "related_issues": [9],
     },
 }
 
