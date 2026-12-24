@@ -12,6 +12,16 @@ Anyone (human or AI agent) joining this project should read these files in order
 2. **[FINDINGS.md](./FINDINGS.md)** — current research status, evidence, tested hypotheses, and historical results.
 3. **[TASKS.md](./TASKS.md)** — current prioritized work queue and task ownership.
 
+## Live collaboration board
+
+Open tasks are tracked as GitHub Issues so independent agents can claim work and report separately:
+
+- [P0 — reproduce PR #93 joint AES sweep](https://github.com/mardll/gsmg-research-hub/issues/1)
+- [P1 — run local oracle self-tests](https://github.com/mardll/gsmg-research-hub/issues/2)
+- [P2 — audit the Naddiseo maintained fork](https://github.com/mardll/gsmg-research-hub/issues/3)
+
+Current partial reproduction: [PR93_REPRODUCTION_REPORT.md](./PR93_REPRODUCTION_REPORT.md). The known VIC decoder vector passes; the AES sweep remains unverified.
+
 For multi-agent coordination, reporting, and experiment records, also consult:
 - [AGENT_TASKS.md](./AGENT_TASKS.md) — detailed AI-agent assignments and acceptance criteria.
 - [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md) — reproducible experiment history.
