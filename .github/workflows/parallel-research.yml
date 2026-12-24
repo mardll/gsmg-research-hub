@@ -69,7 +69,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          REF="2c97f4472bda49f983f3b2fb3da454e665d57e6"
+          REF="2c97f4472bda49f983f3b2fb3da454e665d57e6e"
           BASE="https://raw.githubusercontent.com/puzzlehunt/gsmgio-5btc-puzzle/$REF/_work"
           mkdir -p pr93
           for file in cb2.py joint_attack.py salphaseion_blob.txt cosmic_blob.txt; do
@@ -93,6 +93,10 @@ jobs:
           python cb2.py 2>&1 | tee cb2-validation.log
           grep -q "INCASEYOUMANAGETOCRACKTHIS" cb2-validation.log
           grep -q "decoder OK" cb2-validation.log
+      - name: Audit Issue #108 small-blob two-character claim
+        run: python tools/audit_issue108_typo_claim.py pr93/salphaseion_blob.txt
+      - name: Independently audit candidate enumeration and normalization counts
+        run: python tools/audit_pr93_enumeration.py
       - name: Run original joint AES sweep unchanged
         working-directory: pr93
         shell: bash
@@ -103,23 +107,43 @@ jobs:
       - name: Publish exact run counts
         if: always()
         working-directory: pr93
+        shell: bash
         run: |
+          if [ ! -f joint_attack.log ]; then
+            {
+              echo "### PR #93 joint AES sweep"
+              echo
+              echo "- Result: not run because an earlier P0 validation step failed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           python - <<'PY'
-          import pathlib, re
-          p = pathlib.Path("joint_attack.log")
-          log = p.read_text(errors="replace") if p.exists() else ""
+          import pathlib, re, sys
+          log = pathlib.Path("joint_attack.log").read_text(errors="replace")
           match = re.search(r"done[.] tested ([0-9]+) decode-forms", log)
           hits = log.count("[+++ SOLVED")
           if not match:
-              raise SystemExit("Could not parse test count; inspect the full log.")
+              print("Could not parse test count; inspect joint_attack.log", file=sys.stderr)
+              sys.exit(1)
           count = match.group(1)
           print("decode_forms_tested =", count)
           print("reported_solved_hits =", hits)
-          pathlib.Path("run-counts.txt").write_text(
-              "decode_forms_tested=" + count + "\n" +
-              "reported_solved_hits=" + str(hits) + "\n"
-          )
+          with pathlib.Path("run-counts.txt").open("w", encoding="utf-8") as out:
+              print("decode_forms_tested=" + count, file=out)
+              print("reported_solved_hits=" + str(hits), file=out)
           PY
+          source run-counts.txt
+          {
+            echo "### PR #93 joint AES sweep"
+            echo
+            echo "- Upstream script decode-forms tested: $decode_forms_tested"
+            echo "- Reported AES screening hits: $reported_solved_hits"
+            if [ "$reported_solved_hits" -eq 0 ]; then
+              echo "- Result: no candidate passed the script's PKCS#7 + printable-byte screen."
+            else
+              echo "- Result: at least one candidate needs full downstream verification; this is not a solved-key claim."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -8,8 +8,8 @@ Repository: https://github.com/mardll/gsmg-research-hub
 1. Work only on the public GSMG.IO puzzle data and published puzzle artifacts. Do not target unrelated wallets or third-party accounts.
 2. Never publish or claim a private key unless the complete derivation is reproducible and the resulting public address matches the published puzzle target.
 3. A negative search result applies only to the exact parameter space, inputs, and code version tested. Do not call a bounded sweep a proof that a larger search is impossible.
-4. Before running a wordlist, deduplicate against `wordlists/` and cite the source/provenance of every new candidate.
-5. Run the relevant self-tests before any large run. Record command, commit SHA, environment, counts, and result in `EXPERIMENT_LOG.md`.
+4. Before running a wordlist, deduplicate against wordlists/ and cite the source/provenance of every new candidate.
+5. Run the relevant self-tests before any large run. Record command, commit SHA, environment, counts, and result in EXPERIMENT_LOG.md.
 6. Separate observed facts, hypotheses, and speculation. Preserve failed experiments; do not silently overwrite them.
 7. Do not commit private exports, credentials, API tokens, or copyrighted book scans. Keep large/raw datasets out unless licensing and provenance are clear.
 
@@ -17,35 +17,38 @@ Repository: https://github.com/mardll/gsmg-research-hub
 
 ### P0 — Reproduce PR #93's endgame claim independently
 - **Owner:** ChatGPT / independent reviewer
-- **Status:** Static review started; runtime reproduction not yet performed.
+- **Status:** Known-vector test and original CI execution pass; independent 1,440-output / 4,904-unique-form count audit added. The pinned bounded sweep has completed: 4,904 unique normalized forms; the original AES screen reported 0 hits in CI run 51528701555. Further KDF/transform coverage and full downstream verification remain open.
 - **Source:** https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93
-- **Files of interest:** `_work/joint_attack.py`, `_work/cb2.py`, `_work/salphaseion_blob.txt`, `_work/cosmic_blob.txt`.
+- **Pinned source commit:** 2c97f4472bda49f983f3b2fb3da454e665d57e6e
+- **Files of interest:** _work/joint_attack.py, _work/cb2.py, _work/salphaseion_blob.txt, _work/cosmic_blob.txt.
 - **Tasks:**
-  - Re-run the phase 3.2.2 checkerboard validation from a clean checkout.
-  - Reproduce the reported 4,904 decode-form count exactly; record the parameter combinations and duplicate handling.
-  - Audit every candidate generation branch and ensure no intended mapping, escape, transposition, or normalisation is silently omitted.
-  - Replace the printable-plaintext heuristic with full validation of the expected downstream artifact (including target address/public-key checks wherever applicable).
-  - Report the exact scope of the search; do not describe the finite sweep as exhaustive over all alphabets.
-- **Acceptance:** clean reproducible command, logs, test vectors, and independent confirmation or correction of the 0-hit claim.
+  - Re-run the Phase 3.2.2 checkerboard validation from an immutable source checkout.
+  - Keep an independently reproducible candidate/normalization count; do not conflate candidate outputs with normalized text forms.
+  - Preserve the exact run result: 4,904 unique forms; 0 AES-screen hits in run 51528701555. Do not generalize this to untested interpretations.
+  - Add OpenSSL EVP_BytesToKey / AES-CBC known-positive and negative vectors, plus blob-envelope and ciphertext-length checks.
+  - Require full downstream structure and target-address verification for any future candidate.
+  - Report exact search scope; do not describe the finite sweep as exhaustive over all alphabets.
+- **Additional audit:** Issue #108 raw-MD5 decrypt reproduced; 4,096 two-position Base64 variants yielded 64 padding-valid outputs, and its selected WIF derives a non-prize P2PKH address. See `ISSUE108_TWO_TYPO_AUDIT.md`.
+- **Acceptance:** clean reproducible command, immutable inputs, exact counts, test vectors, and independent confirmation or correction of the AES-screen result.
 
 ### P1 — Audit the local oracle scripts
-- **Owner:** Claude Code / Python implementation; ChatGPT reviews independently.
-- **Status:** Static inspection only; self-tests have not been executed in this review.
-- **Files:** `scripts/gsmg_lock_oracle.py`, `scripts/gsmg_third_door.py`.
-- **Tasks:** run both `--selftest`; compare outputs against upstream `floflo777/open-crypto-puzzles`; verify secp256k1, Base58Check, RIPEMD160, AES KDF/padding, compressed and uncompressed address handling; check all edge cases and document dependency versions.
-- **Acceptance:** self-test output attached to the log, plus test vectors and any differences from upstream.
+- **Owner:** ChatGPT reviewer; independent implementation review still needed
+- **Status:** Both local oracle self-tests pass in GitHub Actions. Draft PR #6 proposes scalar-range hardening; broader differential testing remains open.
+- **Files:** scripts/gsmg_lock_oracle.py, scripts/gsmg_third_door.py.
+- **Tasks:** compare outputs against upstream floflo777/open-crypto-puzzles; verify secp256k1, Base58Check, RIPEMD160, AES KDF/padding, compressed and uncompressed address handling; test edge cases and record dependency versions.
+- **Acceptance:** self-test output attached to the log, plus differential vectors and any discrepancies.
 
-### P2 — Find the maintained community fork
-- **Owner:** Gemini / web research agent.
-- **Status:** Link identified in a PR comment; not yet audited.
+### P2 — Inspect the maintained community fork
+- **Owner:** ChatGPT / independent reviewer
+- **Status:** README and selected Markdown evidence notes reviewed; source inventory ran in CI. Notebook-level inspection remains open.
 - **Lead:** https://github.com/Naddiseo/gsmgio-5btc-puzzle
-- **Tasks:** inspect its README, tested-candidate records, latest commits, and whether PR #93's work or conclusions are discussed. Report only original, non-duplicated leads.
+- **Tasks:** inspect phase2.ipynb, phase3.2.ipynb, salphaseion.ipynb, and decentraland.ipynb; compare actual code/results with the findings already recorded. Report only original, non-duplicated leads.
 
 ### P3 — Third Door new hypotheses
-- **Owner:** Gemini (independent ideas), ChatGPT (formalisation), Claude Code (tests).
-- **Status:** Existing script covers documented constructions; no new verified construction.
-- **Target:** `1NULY7DhzuNvSDtPkFzNo6oRTZQWBqXNE9`.
-- **Tasks:** derive hypotheses from official puzzle artifacts, not random phrase generation; specify transformation before testing; avoid repeating the >25M tested textual candidates reported upstream.
+- **Owner:** ChatGPT (formalisation) / independent agent (alternative hypotheses)
+- **Status:** Existing documented candidate checks exist; no new verified construction.
+- **Target:** 1NULY7DhzuNvSDtPkFzNo6oRTZQWBqXNE9.
+- **Tasks:** derive transformations from official puzzle artifacts; specify the transformation before testing; deduplicate against documented community tests.
 
 ## Suggested division of labour
 
