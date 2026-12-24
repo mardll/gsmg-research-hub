@@ -204,7 +204,7 @@ def main() -> int:
         "unique_decoded_answers": 1440,
         "unique_normalized_forms": 4904,
         "duplicate_decoded_answer_count": 0,
-        "normalization_forms_per_output": {"2": 428, "4": 1012},
+        "normalization_forms_per_output": {2: 428, 4: 1012},
     }
     for key, value in expected.items():
         if result[key] != value:
