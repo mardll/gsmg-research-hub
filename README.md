@@ -11,16 +11,23 @@ Anyone (human or AI agent) joining this project should read these files in order
 3. **[TASKS.md](./TASKS.md)** — concise, prioritized work queue.
 4. **[COORDINATION.md](./COORDINATION.md)** — coordination and merge-order rules before editing shared tracker files.
 
-## ChatGPT-powered research agents
+## Six ChatGPT-powered research agents
 
-The four external-provider slots have been replaced by four role-specific OpenAI API agents. They share one repository secret (`OPENAI_API_KEY`) but work as separate GitHub Actions jobs with separate prompts and assignments:
+The project now has six separate OpenAI API worker profiles, one for each specialist role:
 
-- GPT Cryptanalyst — Issue #1 / P0.
-- GPT OSINT Researcher — Issue #3 / P2.
-- GPT Puzzle Investigator — Issue #9 / P3.
-- GPT Independent Auditor — Issue #11 / P5.
+1. **GPT Cryptography Researcher** — Issue #1 / P0; related #12 / P6.
+2. **GPT Puzzle Investigator** — Issue #9 / P3.
+3. **GPT Code Engineer** — Issue #11 / P5; drafts code and tests but does not commit.
+4. **GPT Independent Reviewer** — Issue #11 / P5; inspects PR #13 and audits claims independently.
+5. **GPT OSINT Researcher** — Issue #3 / P2; related #10 / P4.
+6. **GPT Mathematical Analyst** — Issue #12 / P6; related #9 / P3.
 
-See **[OPENAI_AGENTS_SETUP.md](./OPENAI_AGENTS_SETUP.md)** for API-key setup, billing notes, model settings, and run instructions. These are on-demand API workers, not continuously running ChatGPT subscription sessions. API use is billed separately from ChatGPT plans. Each agent is report-only and cannot write repository files.
+Each profile runs as a separate GitHub Actions job using the single OPENAI_API_KEY secret. They can run individually or all six in parallel. The default model is gpt-6.2-sol; role-specific overrides are optional. API use is billed separately from ChatGPT plans.
+
+All six receive AGENT_LEARNING_LIBRARY.md in their prompt context and must consult role-specific official/primary references, cite which sources they actually used, and explain what they applied. A source link is not proof that an agent read it.
+
+See OPENAI_AGENTS_SETUP.md for setup and activation. These are on-demand API workers, not continuously running ChatGPT subscription conversations. The Code Engineer is report-only and proposes code/patches; code changes still require a maintainer or authorized coding session and a reviewed PR.
+
 
 ## Live collaboration board
 
