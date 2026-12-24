@@ -137,24 +137,32 @@ jobs:
         run: python tools/audit_issue115_bytenphase.py
       - name: Install pinned AES dependency for FAED tail sweep
         run: python -m pip install --disable-pip-version-check "pycryptodome==3.23.0"
-      - name: Fetch and verify immutable SalPhaseIon and Cosmic blobs for FAED tail sweep
+      - name: Fetch and verify immutable puzzle blobs for FAED terminal sweep
         shell: bash
         run: |
           set -euo pipefail
-          REF="2c97f4472bda49f983f3b2fb3da454e665d57e6e"
-          BASE="https://raw.githubusercontent.com/puzzlehunt/gsmgio-5btc-puzzle/$REF/_work"
+          PR93_REF="2c97f4472bda49f983f3b2fb3da454e665d57e6e"
+          PR93_BASE="https://raw.githubusercontent.com/puzzlehunt/gsmgio-5btc-puzzle/$PR93_REF/_work"
+          NADD_REF="9e61693404ef74e8e681598116d371924f399ffa"
+          NADD_BASE="https://raw.githubusercontent.com/Naddiseo/gsmgio-5btc-puzzle/$NADD_REF"
           mkdir -p faed-sweep
-          curl --fail --silent --show-error --location "$BASE/salphaseion_blob.txt" -o faed-sweep/salphaseion_blob.txt
-          curl --fail --silent --show-error --location "$BASE/cosmic_blob.txt" -o faed-sweep/cosmic_blob.txt
+          curl --fail --silent --show-error --location "$PR93_BASE/salphaseion_blob.txt" -o faed-sweep/salphaseion_blob.txt
+          curl --fail --silent --show-error --location "$PR93_BASE/cosmic_blob.txt" -o faed-sweep/cosmic_blob.txt
+          curl --fail --silent --show-error --location "$NADD_BASE/phase3.2.ipynb" -o faed-sweep/phase3.2.ipynb
           test "$(git hash-object faed-sweep/salphaseion_blob.txt)" = "67163fb3c398f3b854a06c2dc656bdeb09054561"
           test "$(git hash-object faed-sweep/cosmic_blob.txt)" = "88296e78fdb03da5e55a97690bd4ac0fe756a396"
-      - name: Test all FAED tails and full spirals against both public blobs
+          test "$(git hash-object faed-sweep/phase3.2.ipynb)" = "b17a0c00a7d3fbfa5e01d3745f765cddec8b3953"
+      - name: Extract and verify the terminal Phase 3.2.2 Blob 322
+        run: |
+          python tools/extract_blob322.py faed-sweep/phase3.2.ipynb --output faed-sweep/terminal_blob322.b64
+      - name: Test all FAED tails and full spirals against all three blobs
         run: |
           python tools/sweep_issue115_tails.py \
             --candidate-script tools/audit_issue115_bytenphase.py \
             --salphaseion-blob faed-sweep/salphaseion_blob.txt \
             --cosmic-blob faed-sweep/cosmic_blob.txt \
-            --output faed-sweep/faed-tail-aes-sweep.json
+            --terminal-blob faed-sweep/terminal_blob322.b64 \
+            --output faed-sweep/faed-terminal-aes-sweep.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
