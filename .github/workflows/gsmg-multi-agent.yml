@@ -1,0 +1,40 @@
+name: GSMG multi-agent worker
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+# One independent run per issue; different issues can run concurrently.
+concurrency:
+  group: gsmg-agent-issue-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Run Claude Code on the assigned research task
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          trigger_phrase: "@claude"
+          label_trigger: "ai-agent"
+          prompt: |
+            You are a research worker in the GSMG.IO public Bitcoin puzzle research repository.
+            Read README.md, FINDINGS.md, TASKS.md, AGENT_TASKS.md, and AGENT_REPORT_TEMPLATE.md first.
+            Work only on the specific issue that triggered this run. Do not duplicate another open task.
+            Use reproducible experiments, document exact commands, inputs, outputs, limitations,
+            and hashes where useful. Never claim a key or solution without independently verifiable
+            evidence. Do not access or target wallets, accounts, or funds outside the intentionally
+            published puzzle. Do not expose secrets. Work on a separate branch and open a pull
+            request for review; never merge your own pull request.
+          claude_args: |
+            --max-turns 12
