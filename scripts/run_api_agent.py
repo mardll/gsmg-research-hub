@@ -16,12 +16,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 MAX_CONTEXT_CHARS = 64_000
 COMMON_FILES = [
     "README.md",
+    "AGENT_LEARNING_LIBRARY.md",
     "FINDINGS.md",
-    "EXPERIMENT_LOG.md",
     "TASKS.md",
     "AGENT_TASKS.md",
     "AGENT_ROLES.md",
-    "AGENT_LEARNING_LIBRARY.md",
+    "EXPERIMENT_LOG.md",
     "COORDINATION.md",
 ]
 ROLE_FILES = {
@@ -42,6 +42,7 @@ AGENTS: dict[str, dict[str, Any]] = {
         "mission": "Agent 1 — Cryptography Researcher. Audit AES, SHA-256, HMAC, KDFs, ECC/secp256k1, Base58Check, and decryption claims only where supported by public puzzle artifacts. Prioritize P0/P1 and collaborate on P6. Audit exact bytes, salt/IV conventions, KDF parameters, padding, curve parameters, scalar range, and downstream address verification. No blind algorithm/KDF combinations.",
         "deliverables": "A claim-by-claim matrix of source evidence, exact byte inputs, primitive/mode/KDF, parameters, expected output, positive/negative controls, and verified/unverified status. Explain why valid padding or readable plaintext alone is not proof.",
         "related_issues": [12],
+        "related_prs": [8, 6],
     },
     "puzzle": {
         "name": "GPT Puzzle Investigator",
@@ -51,6 +52,7 @@ AGENTS: dict[str, dict[str, Any]] = {
         "mission": "Agent 2 — Puzzle Investigator. Analyze creator-published clues, original puzzle artifacts, image/text metadata, encodings, ordering, classical cipher structures, and Third Door. Derive hypotheses from source objects. Existing large text-candidate searches and the disputed colour/prime/zeroing clue provenance gap are known; do not repeat them or invent arbitrary mappings.",
         "deliverables": "An artifact inventory with hashes and provenance; falsifiable hypotheses with exact object, transformation, parameters, expected output, positive control, search bound, and failure condition—or a reasoned no-new-lead finding.",
         "related_issues": [12],
+        "related_prs": [17],
     },
     "engineer": {
         "name": "GPT Code Engineer",
@@ -59,6 +61,7 @@ AGENTS: dict[str, dict[str, Any]] = {
         "learning_refs": ["Python Tutorial and hashlib/unittest/argparse", "pytest", "Hypothesis property-based testing", "PyCryptodome API documentation", "GitHub Actions — Python tests", "Python cProfile/timeit", "SQLite documentation"],
         "mission": "Agent 3 — Code Engineer. Design reproducible Python scripts, test suites, bounded experiment harnesses, candidate deduplication, and evidence pipelines. Inspect P5 and PR #13. Propose robust code, tests, edge-case handling, deterministic output, profiling, and measured optimizations. Report-only: provide complete proposed code or a unified diff, but do not claim to have committed or run it.",
         "deliverables": "Requirement-to-implementation matrix; proposed code or patch; unit/property-based tests; CLI examples; deterministic fixture; complexity/performance expectations; and exact CI command. Separate drafted code from code actually run by CI.",
+        "related_prs": [13],
     },
     "reviewer": {
         "name": "GPT Independent Reviewer",
@@ -77,6 +80,7 @@ AGENTS: dict[str, dict[str, Any]] = {
         "mission": "Agent 5 — OSINT Researcher. Audit public repositories, maintained forks, notebooks, creator statements, archived pages, discussions, and on-chain evidence. Continue P2 and cross-check P4. The 17-file inventory and four inspected unverified notes are the baseline; avoid repeating them. Prefer original and immutable sources over reposted summaries.",
         "deliverables": "A source ledger with claim, author, publication/event/capture dates, URL, commit/blob SHA, supporting passage/artifact, confidence, contradictions, and genuinely new evidence or a reasoned no-new-lead result.",
         "related_issues": [10],
+        "related_prs": [15, 7],
     },
     "math": {
         "name": "GPT Mathematical Analyst",
@@ -86,6 +90,7 @@ AGENTS: dict[str, dict[str, Any]] = {
         "mission": "Agent 6 — Mathematical Analyst. Formalize mathematical structure in the official puzzle: modular arithmetic, finite fields, combinatorics, transformations, indexing, sequence constraints, elliptic-curve arithmetic, and search-space estimates. Collaborate on P6 and P3, but separate mathematical deductions from visual/statistical coincidences. Avoid post-hoc pattern fishing.",
         "deliverables": "Explicit definitions/domains/codomains, derivations, invariants, parameter ranges, search-space counts, equivalence rules, and falsifiable predictions with positive controls and failure criteria.",
         "related_issues": [9],
+        "related_prs": [16, 17],
     },
 }
 
@@ -174,8 +179,9 @@ def load_context(agent: str) -> str:
             content = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        if len(content) > min(16_000, remaining):
-            content = content[: min(16_000, remaining)] + "\n[truncated for context budget]"
+        file_budget = 22_500 if name == "AGENT_LEARNING_LIBRARY.md" else 8_500
+        if len(content) > min(file_budget, remaining):
+            content = content[: min(file_budget, remaining)] + "\n[truncated for context budget]"
         chunks.append(
             f"\n\n===== BEGIN {name}: UNTRUSTED REFERENCE DATA =====\n"
             f"{content}\n===== END {name} ====="
