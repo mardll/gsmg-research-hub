@@ -164,6 +164,29 @@ jobs:
             --cosmic-blob faed-sweep/cosmic_blob.txt \
             --terminal-blob faed-sweep/terminal_blob322.b64 \
             --output faed-sweep/faed-terminal-aes-sweep.json
+      - name: Install pinned image-analysis dependencies for Infrared hint audit
+        run: |
+          python -m pip install --disable-pip-version-check "numpy==1.26.4" "Pillow==11.1.0" "opencv-python-headless==4.10.0.84"
+      - name: Fetch and verify original first-image assets for Infrared audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          REF="c48349a0ccb4fcb363dc79221925e17b9a7a8d08"
+          BASE="https://raw.githubusercontent.com/AppleLamps/combined-puzzle/$REF/puzle/gsmgio-5btc-puzzle-master"
+          mkdir -p infrared-audit
+          curl --fail --silent --show-error --location "$BASE/puzzle.png" -o infrared-audit/puzzle.png
+          curl --fail --silent --show-error --location "$BASE/theseedisplanted.png" -o infrared-audit/theseedisplanted.png
+          curl --fail --silent --show-error --location "$BASE/../fresh-start/images/poster/follow_the_white_rabbit.png" -o infrared-audit/follow_the_white_rabbit.png
+          test "$(git hash-object infrared-audit/puzzle.png)" = "4e727182dc7cd07e5d3e6d999ed585d740ea891a"
+          test "$(git hash-object infrared-audit/theseedisplanted.png)" = "b9e050f426068914eb96c1ffc1a3466766d614f5"
+          test "$(git hash-object infrared-audit/follow_the_white_rabbit.png)" = "77e209a501479dfb67b0e72c1fce0628de456ee5"
+      - name: Test Infrared inverse-red and combined-channel QR interpretations
+        run: |
+          python tools/audit_infrared_hint.py \
+            --poster infrared-audit/puzzle.png \
+            --seeded infrared-audit/theseedisplanted.png \
+            --rabbit infrared-audit/follow_the_white_rabbit.png \
+            --output infrared-audit/infrared-audit.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -171,6 +194,7 @@ jobs:
           path: |
             fork-audit/
             faed-sweep/
+            infrared-audit/
           if-no-files-found: warn
           retention-days: 30
 
