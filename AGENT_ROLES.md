@@ -14,6 +14,8 @@ This file defines logical agent roles. A role is not a claim that a separate mod
 
 ## Roles
 
+Role-specific curricula, recommended source material, study exercises, and P0–P6 assignments are maintained in [AGENT_LEARNING_LIBRARY.md](./AGENT_LEARNING_LIBRARY.md). Each configured worker must read the Core references relevant to its current task before implementation or analysis.
+
 ### Coordinator — ChatGPT
 Design task decomposition, prioritize work, check dependencies, compare reports, resolve contradictions, and prepare next tasks. Does not claim independent execution of external model processes.
 
