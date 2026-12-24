@@ -17,7 +17,7 @@ Repository: https://github.com/mardll/gsmg-research-hub
 
 ### P0 — Reproduce PR #93's endgame claim independently
 - **Owner:** ChatGPT / independent reviewer
-- **Status:** Static review started; runtime reproduction not yet performed.
+- **Status:** Original bounded script executed in GitHub Actions on pinned inputs: 4,904 decode-forms, 0 reported solved hits. Coverage audit and independent validation remain open. See run #51568727345 and the latest experiment-log entry.
 - **Source:** https://github.com/puzzlehunt/gsmgio-5btc-puzzle/pull/93
 - **Files of interest:** `_work/joint_attack.py`, `_work/cb2.py`, `_work/salphaseion_blob.txt`, `_work/cosmic_blob.txt`.
 - **Tasks:**
@@ -30,14 +30,14 @@ Repository: https://github.com/mardll/gsmg-research-hub
 
 ### P1 — Audit the local oracle scripts
 - **Owner:** Claude Code / Python implementation; ChatGPT reviews independently.
-- **Status:** Static inspection only; self-tests have not been executed in this review.
+- **Status:** Both `--selftest` commands executed in GitHub Actions and returned `SELFTEST OK`. Independent comparison of edge cases against upstream remains open.
 - **Files:** `scripts/gsmg_lock_oracle.py`, `scripts/gsmg_third_door.py`.
 - **Tasks:** run both `--selftest`; compare outputs against upstream `floflo777/open-crypto-puzzles`; verify secp256k1, Base58Check, RIPEMD160, AES KDF/padding, compressed and uncompressed address handling; check all edge cases and document dependency versions.
 - **Acceptance:** self-test output attached to the log, plus test vectors and any differences from upstream.
 
 ### P2 — Find the maintained community fork
 - **Owner:** Gemini / web research agent.
-- **Status:** Link identified in a PR comment; not yet audited.
+- **Status:** Automated inventory of 17 selected files completed; artifact produced. Manual source synthesis and lead deduplication remain open.
 - **Lead:** https://github.com/Naddiseo/gsmgio-5btc-puzzle
 - **Tasks:** inspect its README, tested-candidate records, latest commits, and whether PR #93's work or conclusions are discussed. Report only original, non-duplicated leads.
 
