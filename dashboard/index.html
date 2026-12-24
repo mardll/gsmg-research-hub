@@ -201,8 +201,9 @@ async function fetchJson(url){
 }
 function renderAgents(){
  const agents=(config&&config.agents)||[];
- const live=agents.filter(a=>a.heartbeat_at&&Date.now()-new Date(a.heartbeat_at).getTime()<=15*60*1000&&a.worker_connected===true).length;
- document.getElementById("kWorkers").textContent=live+"/"+agents.length;
+ const workerAgents=agents.filter(a=>a.id!=="coordinator");
+ const live=workerAgents.filter(a=>a.heartbeat_at&&Date.now()-new Date(a.heartbeat_at).getTime()<=15*60*1000&&a.worker_connected===true).length;
+ document.getElementById("kWorkers").textContent=live+"/"+workerAgents.length;
  document.getElementById("agentCount").textContent=agents.length+" peran";
  document.getElementById("agents").innerHTML=agents.map(function(a){
   const cls=badgeClass(a.status);
