@@ -1,6 +1,6 @@
 {
   "updated_at": "2026-12-24",
-  "status_source": "Manually curated snapshot. GitHub issue and pull-request status is fetched live by dashboard. A worker is only considered live when it is an independent process and submits a heartbeat.",
+  "status_source": "Manually curated snapshot. GitHub issue and pull-request status is fetched live by dashboard. A worker is only considered live when it is an independent process and submits a heartbeat. P0/P1/P2 GitHub Actions execution is recorded from run 51568727345; these are deterministic scripts/jobs, not model API invocations.",
   "heartbeat_policy": "heartbeat_at must only be written by a real running worker after a successful status update. Do not fabricate heartbeat timestamps. A heartbeat older than 15 minutes is stale.",
   "agents": [
     {
@@ -133,6 +133,45 @@
     }
   ],
   "workstreams": [
+    {
+      "id": "P0",
+      "title": "PR #93 checkerboard + AES reproduction",
+      "status": "report_ready",
+      "status_label": "4,904 forms · 0 hits · audit pending",
+      "progress": 75,
+      "deliverable_complete": false,
+      "issue": 1,
+      "pr": 14,
+      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345",
+      "summary": "Original joint_attack.py ran unchanged on pinned blobs; 4,904 decode-forms, 0 reported solved hits. This is a bounded negative result, not a complete search proof.",
+      "next_step": "Audit parameter coverage, duplicates, and whether every hit passes a downstream puzzle-specific verifier."
+    },
+    {
+      "id": "P1",
+      "title": "Local oracle self-tests",
+      "status": "report_ready",
+      "status_label": "2/2 self-tests pass · comparison pending",
+      "progress": 80,
+      "deliverable_complete": false,
+      "issue": 2,
+      "pr": 14,
+      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345",
+      "summary": "Both lock and Third Door oracle self-tests returned SELFTEST OK with positive controls. Independent edge-case comparison to upstream is still open.",
+      "next_step": "Compare crypto/address derivation edge cases against floflo's source oracle."
+    },
+    {
+      "id": "P2",
+      "title": "Maintained fork automated inventory",
+      "status": "report_ready",
+      "status_label": "17 files indexed · synthesis pending",
+      "progress": 65,
+      "deliverable_complete": false,
+      "issue": 3,
+      "pr": 14,
+      "run_url": "https://github.com/mardll/gsmg-research-hub/actions/runs/51568727345",
+      "summary": "Automated scan indexed 17 files from Naddiseo/gsmgio-5btc-puzzle without tree truncation and published a JSON/Markdown artifact.",
+      "next_step": "Manually review the generated inventory, pin relevant files, and deduplicate actionable leads."
+    },
     {
       "id": "P3",
       "title": "Third Door evidence audit",
