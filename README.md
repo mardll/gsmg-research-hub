@@ -31,6 +31,9 @@ For multi-agent coordination, reporting, and experiment records, also consult:
 - [AGENT_TASKS.md](./AGENT_TASKS.md) — detailed AI-agent assignments, acceptance
   criteria, and division of labour across agent types (P0–P6; adds P4–P6 beyond the
   concise queue above).
+- [AGENT_LEARNING_LIBRARY.md](./AGENT_LEARNING_LIBRARY.md) — role-specific learning
+  paths and curated references for cryptography, puzzle solving, OSINT, mathematics,
+  software engineering, independent review, and research data stewardship.
 - [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md) — append-only reproducible experiment
   history, one entry per run.
 - [AGENT_REPORT_TEMPLATE.md](./AGENT_REPORT_TEMPLATE.md) — standard report format for
