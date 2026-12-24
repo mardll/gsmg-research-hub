@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Search all Issue #115 prefix-compatible tails and full spirals against both blobs.
+"""Sweep all Issue #115 FAED tails/spirals against the final Blob 322 and controls.
 
-The constrained FAED model yields 43,680 unique tails and their corresponding
-43,680 full 30-symbol BYTENPHASE spirals. Each candidate text is tested as raw
-UTF-8 and SHA256-hex under EVP-MD5 and EVP-SHA256, using AES-256-CBC/PKCS#7.
-Padding is only a screen: the report also checks printable structure and scans
-recognized key encodings plus aligned 32-byte fields in the short SalPhaseIon
-plaintext for the official prize P2PKH address.
+The constrained model yields 43,680 unique 20-symbol tails and 43,680
+corresponding full 30-symbol BYTENPHASE spirals. Each of 87,360 candidate
+strings is tested as raw UTF-8 and SHA256-hex under EVP-MD5 and EVP-SHA256
+against three pinned blobs. A known-positive EVP-MD5 control guards the KDF.
+Padding is only a screen; the report also checks printable structure, WIF/hex
+encodings, and 32-byte scalar windows for the published prize P2PKH address.
 """
 from __future__ import annotations
 
@@ -299,9 +299,18 @@ def main() -> int:
                     hits.append(record)
                     if key_hits:
                         target_matches.extend(key_hits)
+    printable_fractions = [record["printable_fraction"] for record in hits]
+    printable_by_blob = {
+        name: [
+            record["printable_fraction"]
+            for record in hits
+            if record["blob"] == name
+        ]
+        for name in blob_paths
+    }
     summary = {
         "method": {
-            "candidate_space": "All unique 20-symbol FAED tails and corresponding full 30-symbol BYTENPHASE spirals tested against the two side blobs and the final Phase 3.2.2 Blob 322",
+            "candidate_space": "All unique 20-symbol FAED tails and corresponding full 30-symbol BYTENPHASE spirals, tested against both side blobs and final Phase 3.2.2 Blob 322",
             "tail_count": 43680,
             "candidate_types": ["tail20", "full_spiral30"],
             "candidate_text_count": len(candidates),
@@ -332,6 +341,19 @@ def main() -> int:
         },
         "padding_valid_total": len(hits),
         "unique_plaintext_sha256_count": len(unique_plaintext_hashes),
+        "printable_fraction_summary": {
+            "max": max(printable_fractions, default=0.0),
+            "at_least_60_percent": sum(value >= 0.60 for value in printable_fractions),
+            "at_least_85_percent": sum(value >= 0.85 for value in printable_fractions),
+            "by_blob_max": {
+                name: max(values, default=0.0)
+                for name, values in printable_by_blob.items()
+            },
+            "by_blob_at_least_60_percent": {
+                name: sum(value >= 0.60 for value in values)
+                for name, values in printable_by_blob.items()
+            },
+        },
         "target_prize_key_matches": target_matches,
         "padding_valid_records": hits,
         "interpretation": (
@@ -346,6 +368,7 @@ def main() -> int:
     print(json.dumps({
         "tail_count": 43680,
         "candidate_text_count": len(candidates),
+        "printable_fraction_summary": summary["printable_fraction_summary"],
         "tested_blobs": list(blob_paths),
         "known_positive_control": "PASS: raw five-token password + EVP-MD5 -> 79B / 1449a217...",
         "trials": total_trials,
