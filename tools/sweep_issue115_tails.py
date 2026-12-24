@@ -166,7 +166,7 @@ def b58decode_check(value: bytes) -> bytes | None:
             number = number * 58 + B58.index(char)
         zeros = len(text_value) - len(text_value.lstrip("1"))
         raw = (number.to_bytes((number.bit_length() + 7) // 8, "big") if number else b"")
-        raw = b"\\x00" * zeros + raw
+        raw = b"\x00" * zeros + raw
         if len(raw) < 5:
             return None
         if hashlib.sha256(hashlib.sha256(raw[:-4]).digest()).digest()[:4] != raw[-4:]:
