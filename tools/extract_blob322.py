@@ -28,7 +28,7 @@ def main() -> int:
         if "The AES in question is" not in source_text:
             continue
         match = re.search(
-            r"The AES in question is\\s*```(?:[A-Za-z0-9_-]+)?\\s*(.*?)```",
+            r"The AES in question is\s*```(?:[A-Za-z0-9_-]+)?\s*(.*?)```",
             source_text,
             flags=re.DOTALL,
         )
@@ -56,7 +56,7 @@ def main() -> int:
     if len(raw_blob[16:]) != 80 or len(raw_blob[16:]) % 16:
         raise SystemExit("Unexpected terminal ciphertext length")
 
-    args.output.write_text(encoded + "\\n", encoding="ascii")
+    args.output.write_text(encoded + "\n", encoding="ascii")
     print(json.dumps({
         "source_notebook": str(args.notebook),
         "source_notebook_sha256": hashlib.sha256(raw_notebook).hexdigest(),
