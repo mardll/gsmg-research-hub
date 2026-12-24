@@ -165,9 +165,76 @@ CI run [51533023667](https://github.com/mardll/gsmg-research-hub/actions/runs/51
 
 The additional full-spiral results do not reveal a stronger lead. The highest printable fraction among all 2,858 outputs is 55.70%, well below both the 60% diagnostic threshold and the earlier PR #93 >85% screen. As before, padding validity alone is expected in random AES-CBC trials and is not evidence of a password.
 
+## Final Blob 322 and direct-intermediate sweep
+
+The earlier sections tested only the SalPhaseIon and Cosmic side blobs. This follow-up is the first run of the Issue #115 FAED-derived candidate family against the actual sealed Phase 3.2.2 terminal blob (Blob 322).
+
+### Immutable terminal source and positive control
+
+- Notebook: `Naddiseo/gsmgio-5btc-puzzle/phase3.2.ipynb`.
+- Pinned repository commit: `9e61693404ef74e8e681598116d371924f399ffa`.
+- Notebook Git blob ID: `b17a0c00a7d3fbfa5e01d3745f765cddec8b3953`.
+- The extractor identifies the one Base64 block following “The AES in question is”, then validates:
+  - OpenSSL marker: `Salted__`
+  - salt: `b45a5e3d827593ca`
+  - decoded envelope length: 96 bytes
+  - ciphertext length: 80 bytes
+  - SHA-256 of decoded envelope: `291dfd6f3e759ec2e272b35a00c24907da70c3e7a9291b4c13605c7b0b4f3de9`
+- Before candidate tests, a known-positive control decrypted the small SalPhaseIon blob using the raw five-token password and EVP-MD5. It reproduced the 79-byte plaintext with SHA-256 `1449a2178eea7c0e3fabac8c1ad2afa294be4fc1800c594a025a056e88c626bf`.
+
+This confirms the AES/KDF harness against a known opened blob before interpreting any negative result for Blob 322.
+
+### Candidate space
+
+The sweep generated all 43,680 compatible key variants and tested these nine direct objects from the FAED pipeline:
+
+| Candidate representation | Unique candidates |
+|---|---:|
+| Grouped 9-letter sums (fixed intermediate) | 1 |
+| Vigenère plaintext, 63 letters | 43,680 |
+| Plaintext after removing `YIN`, 60 letters | 43,680 |
+| Alternating stream A, 30 letters | 43,680 |
+| Alternating stream B, 30 letters | 43,680 |
+| XOR values as 30 raw bytes | 43,680 |
+| XOR values packed as 5-bit symbols | 43,680 |
+| Full `BYTENPHASE...` spiral, 30 symbols | 43,680 |
+| 20-symbol spiral tail | 43,680 |
+| **Total** | **349,441** |
+
+For every object the run tested raw bytes and SHA256-hexdigest ASCII passwords under EVP-MD5 and EVP-SHA256. The 20-symbol tail and full 30-symbol spiral were also checked against the two side blobs; the other intermediate objects were checked against Blob 322 only.
+
+Total: **2,096,644 AES-256-CBC trials**.
+
+### Results
+
+CI run [51535707779](https://github.com/mardll/gsmg-research-hub/actions/runs/51535707779) completed successfully with all four jobs passing. The [full artifact](https://github.com/mardll/gsmg-research-hub/actions/runs/51535707779/artifacts/17747872301) contains the candidate-count breakdown and every padding-valid plaintext record.
+
+| Blob | PKCS#7-valid outputs | Maximum printable fraction |
+|---|---:|---:|
+| SalPhaseIon side blob | 1,444 | 55.70% |
+| Cosmic side blob | 1,414 | 42.65% |
+| **Final Blob 322** | **5,468** | **58.23%** |
+| **All blobs** | **8,326** | **58.23%** |
+
+For Blob 322, the padding-valid counts by candidate type were: tail 645; full spiral 682; Vigenère plaintext 667; post-`YIN` text 724; stream A 661; stream B 687; raw XOR bytes 685; packed 5-bit XOR bytes 717; and the fixed grouped-sums string 0.
+
+Across all 8,326 padding-valid outputs:
+- Maximum printable fraction: **58.23%**.
+- Outputs with at least 60% printable bytes: **0**.
+- Outputs meeting the PR #93 >85% printable screen: **0**.
+- Recognized WIF / 64-hex private-key encodings matching the prize address: **0**.
+- Sliding 32-byte windows in short SalPhaseIon and Blob 322 plaintexts checked against compressed and uncompressed P2PKH derivation: **0 prize-address matches**.
+
+The maximum printable fraction for the terminal blob is still below 60%. The 5,468 terminal padding passes therefore do not constitute candidate plaintext hits; valid CBC padding occurs by chance in large sweeps. The positive control passed, the terminal envelope hash matched its pinned source, and the target-address checks found no prize key.
+
+### Exact scope and limitations
+
+This excludes only these 349,441 direct FAED intermediate objects, with raw and SHA256-hex password forms, EVP-MD5/SHA256, AES-256-CBC, against the pinned blobs. It does not exclude another cipher family, an additional transform, a different encoding/padding of the 5-bit data, or a source-supported seven-password combination not represented in these direct outputs. No private key or plaintext solution was found.
+
+Reproduce in CI with `tools/extract_blob322.py` and `tools/sweep_issue115_tails.py`.
 ## Disposition
 
-**Reproducible but unverified lead.** Preserve this derivation because the output prefix is a concrete result worth tracking. Do not treat `BYTENPHASE` or the default tail as a verified SalPhaseIon password. The next useful step is to find an independent puzzle clue that fixes the FAE handling, matrix geometry, and the remaining 20 symbols before expanding another AES candidate search.
+**Reproducible but unverified lead; bounded Blob 322 tests are now negative.** Preserve this derivation as a candidate-generation hypothesis, but do not treat `BYTENPHASE`, its tail, or any of the tested intermediate representations as a password. The next useful step is an independent clue that justifies or replaces the FAED transformation, or supplies the missing cipher/encryption/password relation described by Phase 3.2.2.
 
 Reproduce:
 
