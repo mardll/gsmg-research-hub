@@ -33,17 +33,54 @@ The recursive tree was not truncated. The earlier automated inventory selected 1
 
 The fork README explicitly warns that a decryption without verifiable output structure is indistinguishable from failure, and says speculative/LLM-generated solution claims should remain in `unverified/`. This is consistent with the hub's requirement that AES padding or printable output alone is never accepted as a solution.
 
+## Notebook-level review and fresh public leads
+
+The current `master` tree was checked without truncation. The four large notebooks were sampled for code, outputs, and endgame terms; their immutable Git blob IDs are:
+
+| Notebook | Blob ID | Size |
+|---|---|---:|
+| `phase2.ipynb` | `4466829346b36985a0fc072466e189b6c2ba55cd` | 3,739,609 B |
+| `phase3.2.ipynb` | `b17a0c00a7d3fbfa5e01d3745f765cddec8b3953` | 1,754,587 B |
+| `salphaseion.ipynb` | `242cccd7a30af797c6ff811ba051021e65616766` | 85,624 B |
+| `decentraland.ipynb` | `4bf7362638c01468dd9a8feb02c4e2db839a2866` | 1,152,695 B |
+
+Additional relevant notebook/source observations:
+
+- `salphaseion.ipynb` preserves the 91-letter DBBI stream, the 570-character FAED stream, the readable labels `matrixsumlist`, `enter`, `lastwordsbeforearchichoice`, `thispassword`, and the `shabef...` wrappers. It establishes the data and labels, not the missing operation that maps DBBI/FAED to the final AES password.
+- `phase3.2.ipynb` includes the Architect instruction to return to source codes, reinsert prime basics, and select from multiple cipher/encryption/password combinations. It does not produce a verified SalPhaseIon or prize-key output in the reviewed cells.
+- `phase2.ipynb` records earlier solved-phase material and is useful for controls; no new independently verified endgame key emerged from the relevant cells sampled.
+- `decentraland.ipynb` is a large exploratory notebook, but no reproducible bridge from its reviewed material to the published target address was identified.
+
+This was a targeted notebook review, not a complete line-by-line re-execution of every cell. The public notebook outputs are not all deterministic or self-contained, and no new candidate is accepted merely because a cell shows readable output.
+
+### Issue #115: FAED -> BYTENPHASE
+
+Issue [#115](https://github.com/puzzlehunt/gsmgio-5btc-puzzle/issues/115) proposes a concrete FAED transformation. The new script `tools/audit_issue115_bytenphase.py` independently reproduces the 570-character source hash, 9-letter grouping, A=1..I=9 sum modulo 26, period-12 Vigenère subtraction, alternating-stream XOR, Base32 encoding, and 6×5 spiral. It reproduces:
+
+```
+BYTENPHASEGBDOEL4YJKSVTML2KSDB
+```
+
+The formula in the issue has a period-11 typo; the displayed result requires the 12-character key `THEPROBLEMIS` to repeat with period 12. Even with the first three plaintext letters `YIN` and the first ten spiral letters `BYTENPHASE` fixed, there are **43,680** compatible 12-letter keys and **43,680 distinct 20-symbol tails**. Therefore this is reproducible arithmetic but not a unique key or plaintext. See [ISSUE115_BYTENPHASE_AUDIT.md](./ISSUE115_BYTENPHASE_AUDIT.md).
+
+The follow-on research repository [AppleLamps/GSMG-CLEAN](https://github.com/AppleLamps/GSMG-CLEAN) has a detailed 2026-09-14 FAED test report covering 2,519,424 affine/Hill constructions plus other explicitly bounded models, with no recovered FAED text. Those negative tests do not include Issue #115's later BYTENPHASE hypothesis and do not exclude all possible ciphers.
+
+## Updated disposition
+
+The Naddiseo notebook sample and the new Issue #115 lead have now been recorded. No verified SalPhaseIon password, full AES plaintext structure, Third Door preimage, or prize private key has been found. Keep P2 open; the next useful step is to justify the exact FAED prefix/9-group/6×5 spiral from an independent puzzle clue, then decide whether the 20-symbol tail has a source-supported interpretation.
+
 ## What is not established
 
 - No fork note reviewed provides a reproducible SalPhaseIon password, a verified plaintext structure, a valid Third Door preimage, or a private key.
 - The inventory/keyword scanner is a discovery aid, not a full semantic audit of every notebook cell or image.
+- The targeted notebook review sampled relevant cells and outputs; it did not re-execute every notebook cell or independently reproduce every notebook experiment.
 - This report does not independently re-run every experiment described in the fork.
 - No private key or puzzle solution found.
 
 ## Follow-up
 
-The most valuable remaining P2 work is a cell-by-cell audit of the large `phase2.ipynb`, `phase3.2.ipynb`, `salphaseion.ipynb`, and `decentraland.ipynb`, with comparison against the upstream tested ledger. Those files are large and were not fully reviewed in this initial pass.
+The most valuable remaining P2 work is to derive an independently justified continuation from the 20-symbol FAED tail (or find a clue that disproves the Issue #115 pipeline), while reviewing the remaining notebook cells only where they can supply a testable transformation.
 
 ## Disposition
 
-Initial substantive review complete: no new verified lead. Keep Issue #3 open until notebook-level review is complete.
+Targeted substantive review complete: Issue #115's arithmetic is reproducible, but its key is underdetermined (43,680 compatible keys). No new verified lead. Keep Issue #3 open.
