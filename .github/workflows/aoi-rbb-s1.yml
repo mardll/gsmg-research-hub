@@ -1,0 +1,71 @@
+name: aoi-rbb-s1-full
+
+on:
+  push:
+    branches:
+      - aoi-rbb-s1-full-20261227
+
+permissions:
+  contents: read
+
+jobs:
+  s1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install
+        run: pip install --quiet coincurve
+      - name: preflight-calibration-and-s1-guard
+        env:
+          RTL_SUFFIX: S1
+        run: |
+          python - <<'PY'
+          import sys, hashlib
+          sys.path.insert(0, 'ci')
+          import rtl_ci
+          assert rtl_ci.SUF == b'', repr(rtl_ci.SUF)
+          assert rtl_ci._RAW == 'S1'
+          a = rtl_ci.addr('9dd2efb9bc976c2095bd534d7b8d431c', 0)
+          assert a == '19TbyN5KCg1Lg7qHwezifsLVcdSa2Rj5KN', a
+          b = rtl_ci.addr(hashlib.md5(b'EMERGENCY TOMI climate EMERGENCY').hexdigest(), 0)
+          assert b == '13Cv6SXUnzGDT8JHqzzJ8xMPtsSdhJA4wd', b
+          p = rtl_ci.load()
+          assert len(p) == 273
+          sample = rtl_ci.flips(p[4])
+          assert sample[0].islower(), sample
+          print('PASS: no suffix; Stage One + Block76 calibration; 273 paragraphs; S1 transform active')
+          PY
+      - name: exhaustive-shard
+        env:
+          SHARD: ${{ matrix.shard }}
+          INDICES: '0'
+          RTL_SUFFIX: 'S1'
+        run: |
+          SPACE=$(( 1 << 25 ))
+          N=20
+          SPAN=$(( SPACE / N ))
+          START=$(( SHARD * SPAN ))
+          END=$(( START + SPAN ))
+          if [ "$SHARD" = "19" ]; then END=$SPACE; fi
+          echo "S1 shard=$SHARD masks=$START..$END total_space=$SPACE indices=0"
+          for J in crlf lf; do
+            python ci/rtl_ci.py "$START" "$END" "$J" "$INDICES" | tee "out_${J}_${SHARD}.txt"
+            if grep -q '\*\*\*HIT' "out_${J}_${SHARD}.txt"; then
+              echo "::error::TARGET HIT FOUND shard=$SHARD join=$J"
+            fi
+          done
+      - name: upload-results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aoi-rbb-s1-shard-${{ matrix.shard }}
+          path: out_*.txt
+          retention-days: 14
