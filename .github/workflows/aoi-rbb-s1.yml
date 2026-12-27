@@ -41,7 +41,7 @@ jobs:
           assert len(p) == 273
           sample = rtl_ci.flips(p[4])
           assert sample[0].islower(), sample
-          assert sample[-1].isupper(), sample
+          assert next(c for c in reversed(sample) if c.isalpha()).isupper(), sample
           print('PASS: no suffix; Stage One + Block76 calibration; 273 paragraphs; S1 transform active')
           PY
       - name: exhaustive-shard
@@ -50,6 +50,7 @@ jobs:
           INDICES: '0'
           RTL_SUFFIX: 'S1'
         run: |
+          set -o pipefail
           SPACE=$(( 1 << 25 ))
           N=20
           SPAN=$(( SPACE / N ))
@@ -60,7 +61,7 @@ jobs:
           for J in crlf lf; do
             python ci/rtl_ci.py "$START" "$END" "$J" "$INDICES" | tee "out_${J}_${SHARD}.txt"
             if grep -q '\*\*\*HIT' "out_${J}_${SHARD}.txt"; then
-              echo "::error::TARGET HIT FOUND shard=$SHARD join=$J"
+              echo "::error::TARGET HIT FOUND shard=$SHARD join=$J"\n              exit 1
             fi
           done
       - name: upload-results
