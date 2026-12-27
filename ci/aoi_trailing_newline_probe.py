@@ -46,29 +46,49 @@ def main():
     P = path.read_text(encoding="utf-8").split("\n\n")
     assert len(P) == 273, len(P)
     assert sum(map(len, P)) + 2 * (len(P) - 1) == 45450
-    print("PRECHECK PASS: 273 paragraphs, canonical LF/LF base = 45450 bytes")
+    assert sum(p.count("\n") for p in P) == 10, "expected 10 internal <br> breaks"
+    assert sum(len(p) - len(p.rstrip(" ")) for p in P) == 13, "trailing spaces were lost"
+    assert sum(p.count("\u00a0") for p in P) == 6, "NBSP characters were lost"
+    base_lf = "\n\n".join(P)
+    assert hashlib.md5(base_lf.encode("utf-8")).hexdigest() == "46a308c279540a33e977ea1f660e8458"
+    assert btc.addr_from_md5hex("9dd2efb9bc976c2095bd534d7b8d431c",
+                                (44 + H, H, H, 0, 0)) == "19TbyN5KCg1Lg7qHwezifsLVcdSa2Rj5KN"
+    assert btc.addr_from_text("EMERGENCY TOMI climate EMERGENCY") == "13Cv6SXUnzGDT8JHqzzJ8xMPtsSdhJA4wd"
+    print("PRECHECK PASS: 273 paragraphs; 10 internal breaks; 13 trailing spaces; 6 NBSP; LF base MD5 certified")
     flip_map = {i: flip(p) for i, p in enumerate(P)}
-    axis_set = set(VIOL)
     candidates = masks()
     print("MASKS", len(candidates), "axes", len(VIOL), "indices 0..5")
     hits = 0
-    for join_name, sep in [("CRLFCRLF", b"\r\n\r\n"), ("LFLF", b"\n\n")]:
-        for suffix_name, suffix in [("LF", b"\n"), ("CRLF", b"\r\n")]:
+    variants = [
+        ("LFLF_LFBR", b"\n\n", "\n"),
+        ("CRLFCRLF_LFBR", b"\r\n\r\n", "\n"),
+        ("CRLFCRLF_CRLFBR", b"\r\n\r\n", "\r\n"),
+    ]
+    suffixes = [("NONE", b""), ("LF", b"\n"), ("CRLF", b"\r\n")]
+    total = len(variants) * len(suffixes) * len(candidates) * 6
+    print("PLAN", total, "derivations: 3 internal/join serializations x 3 terminal suffixes x masks x 6 indices")
+    for variant_name, sep, inner in variants:
+        for suffix_name, suffix in suffixes:
             for mask in candidates:
                 selected = {VIOL[i] for i in range(len(VIOL)) if (mask >> i) & 1}
-                text = sep.join((flip_map[i] if i in selected else P[i]).encode("utf-8")
-                                for i in range(273)) + suffix
+                parts = []
+                for i in range(273):
+                    p = flip_map[i] if i in selected else P[i]
+                    if inner != "\n":
+                        p = p.replace("\n", inner)
+                    parts.append(p.encode("utf-8"))
+                text = sep.join(parts) + suffix
                 digest = hashlib.md5(text).hexdigest()
                 for ix in range(6):
-                    addr = btc.addr_from_md5hex(digest, (44 + H, 0 + H, 0 + H, 0, ix))
+                    addr = btc.addr_from_md5hex(digest, (44 + H, H, H, 0, ix))
                     if addr == TARGET:
                         hits += 1
-                        name = f"HIT_{join_name}_{suffix_name}_{mask}_{ix}.bin"
+                        name = f"HIT_{variant_name}_{suffix_name}_{mask}_{ix}.bin"
                         Path(name).write_bytes(text)
                         print("*** HIT", name, "md5", digest, "address", addr, flush=True)
-            print("DONE", join_name, "terminal", suffix_name,
+            print("DONE", variant_name, "terminal", suffix_name,
                   "masks", len(candidates), "hits_so_far", hits, flush=True)
-    print("FINAL hits", hits, flush=True)
+    print("FINAL hits", hits, "of", total, "derivations", flush=True)
 
 if __name__ == "__main__":
     main()
