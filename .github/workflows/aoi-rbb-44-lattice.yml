@@ -1,0 +1,30 @@
+name: aoi-rbb-44-lattice
+
+on:
+  push:
+    branches:
+      - aoi-rbb-44-lattice-20261227
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install
+        run: pip install --quiet coincurve
+      - name: exhaustive-44-residue-sweep
+        run: python ci/aoi_44_lattice.py | tee aoi_44_lattice.log
+      - name: upload-results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aoi-rbb-44-lattice-results
+          path: aoi_44_lattice.log
+          retention-days: 14
