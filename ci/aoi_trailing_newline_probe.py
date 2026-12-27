@@ -72,3 +72,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Workflow trigger commit: execute this targeted probe after the workflow definition is present.
