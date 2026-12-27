@@ -31,7 +31,7 @@ def atbash(s):
     return "".join(out)
 def key_forms():
     raw=b58decode(BLOCK44_WIF)
-    assert len(raw)==38 and raw[0]==0x80 and raw[-1]==1, (len(raw),raw.hex())
+    assert len(raw)==38 and raw[0]==0x80 and raw[-5]==1 and raw[-4:]==hashlib.sha256(hashlib.sha256(raw[:-4]).digest()).digest()[:4], (len(raw),raw.hex()), (len(raw),raw.hex())
     payload=raw[1:-5]
     assert len(payload)==32
     return (("wif",BLOCK44_WIF),("hex",payload.hex()))

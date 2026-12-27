@@ -17,7 +17,7 @@ jobs:
       - name: install
         run: pip install --quiet coincurve
       - name: run bounded eight-item hypothesis
-        run: python ci/aoi_eight_item_hypothesis.py | tee aoi_eight_item.log
+        run: set -o pipefail\n          python ci/aoi_eight_item_hypothesis.py | tee aoi_eight_item.log
       - name: upload-results
         if: always()
         uses: actions/upload-artifact@v4
