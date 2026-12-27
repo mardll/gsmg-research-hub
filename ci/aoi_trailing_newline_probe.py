@@ -47,15 +47,21 @@ def main():
     assert len(P) == 273, len(P)
     assert sum(map(len, P)) + 2 * (len(P) - 1) == 45450
     assert sum(p.count("\n") for p in P) == 10, "expected 10 internal <br> breaks"
-    assert sum(len(p) - len(p.rstrip(" ")) for p in P) == 13, "trailing spaces were lost"
+    assert sum(len(line) - len(line.rstrip(" ")) for p in P for line in p.split("\n")) == 17, "trailing-space census changed"
     assert sum(p.count("\u00a0") for p in P) == 6, "NBSP characters were lost"
     base_lf = "\n\n".join(P)
     assert hashlib.md5(base_lf.encode("utf-8")).hexdigest() == "46a308c279540a33e977ea1f660e8458"
+    browser_copy = ["\n".join(line.rstrip(" ") for line in p.split("\n")) for p in P]
+    browser_lf = "\n\n".join(browser_copy)
+    assert sum(len(a) - len(b) for p, q in zip(P, browser_copy) for a, b in zip(p.split("\n"), q.split("\n"))) == 17
+    browser_md5 = hashlib.md5(browser_lf.encode("utf-8")).hexdigest()
+    assert browser_md5 == "a860dc85fa5b5b89a2ba403213e1752c", browser_md5
     assert btc.addr_from_md5hex("9dd2efb9bc976c2095bd534d7b8d431c",
                                 (44 + H, H, H, 0, 0)) == "19TbyN5KCg1Lg7qHwezifsLVcdSa2Rj5KN"
     assert btc.addr_from_text("EMERGENCY TOMI climate EMERGENCY") == "13Cv6SXUnzGDT8JHqzzJ8xMPtsSdhJA4wd"
-    print("PRECHECK PASS: 273 paragraphs; 10 internal breaks; 13 trailing spaces; 6 NBSP; LF base MD5 certified")
+    print("PRECHECK PASS: 273 paragraphs; 10 internal breaks; 17 trailing spaces; 6 NBSP; stored and browser-copy MD5s certified")
     flip_map = {i: flip(p) for i, p in enumerate(P)}
+    copy_flip_map = {i: flip(p) for i, p in enumerate(browser_copy)}
     candidates = masks()
     print("MASKS", len(candidates), "axes", len(VIOL), "indices 0..5")
     hits = 0
@@ -65,29 +71,31 @@ def main():
         ("CRLFCRLF_CRLFBR", b"\r\n\r\n", "\r\n"),
     ]
     suffixes = [("NONE", b""), ("LF", b"\n"), ("CRLF", b"\r\n")]
-    total = len(variants) * len(suffixes) * len(candidates) * 6
-    print("PLAN", total, "derivations: 3 internal/join serializations x 3 terminal suffixes x masks x 6 indices")
-    for variant_name, sep, inner in variants:
-        for suffix_name, suffix in suffixes:
-            for mask in candidates:
-                selected = {VIOL[i] for i in range(len(VIOL)) if (mask >> i) & 1}
-                parts = []
-                for i in range(273):
-                    p = flip_map[i] if i in selected else P[i]
-                    if inner != "\n":
-                        p = p.replace("\n", inner)
-                    parts.append(p.encode("utf-8"))
-                text = sep.join(parts) + suffix
-                digest = hashlib.md5(text).hexdigest()
-                for ix in range(6):
-                    addr = btc.addr_from_md5hex(digest, (44 + H, H, H, 0, ix))
-                    if addr == TARGET:
-                        hits += 1
-                        name = f"HIT_{variant_name}_{suffix_name}_{mask}_{ix}.bin"
-                        Path(name).write_bytes(text)
-                        print("*** HIT", name, "md5", digest, "address", addr, flush=True)
-            print("DONE", variant_name, "terminal", suffix_name,
-                  "masks", len(candidates), "hits_so_far", hits, flush=True)
+    space_modes = [("STORED", P, flip_map), ("BROWSER_COPY_TRIM", browser_copy, copy_flip_map)]
+    total = len(space_modes) * len(variants) * len(suffixes) * len(candidates) * 6
+    print("PLAN", total, "derivations: stored/browser-copy whitespace x 3 serializations x 3 suffixes x masks x 6 indices")
+    for space_name, paragraphs, flips in space_modes:
+        for variant_name, sep, inner in variants:
+            for suffix_name, suffix in suffixes:
+                for mask in candidates:
+                    selected = {VIOL[i] for i in range(len(VIOL)) if (mask >> i) & 1}
+                    parts = []
+                    for i in range(273):
+                        p = flips[i] if i in selected else paragraphs[i]
+                        if inner != "\n":
+                            p = p.replace("\n", inner)
+                        parts.append(p.encode("utf-8"))
+                    text = sep.join(parts) + suffix
+                    digest = hashlib.md5(text).hexdigest()
+                    for ix in range(6):
+                        addr = btc.addr_from_md5hex(digest, (44 + H, H, H, 0, ix))
+                        if addr == TARGET:
+                            hits += 1
+                            name = f"HIT_{space_name}_{variant_name}_{suffix_name}_{mask}_{ix}.bin"
+                            Path(name).write_bytes(text)
+                            print("*** HIT", name, "md5", digest, "address", addr, flush=True)
+                print("DONE", space_name, variant_name, "terminal", suffix_name,
+                      "masks", len(candidates), "hits_so_far", hits, flush=True)
     print("FINAL hits", hits, "of", total, "derivations", flush=True)
 
 if __name__ == "__main__":
