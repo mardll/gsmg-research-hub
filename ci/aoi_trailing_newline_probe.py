@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Targeted probe for terminal newline bytes omitted by earlier RBB sweeps.
+
+Tests paragraph-edge masks at BIP44 indices 0..5 with both confirmed joins and
+terminal LF/CRLF. Includes baseline, every single VIOL axis, each FFWW replica
+group and combinations of those groups, and the all-axis mask.
+"""
+import hashlib
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import btc
+
+TARGET = "14zMkTgaVXJcxdh4JdWi29MLRR44iUSG9W"
+VIOL = [4, 5, 6, 7, 92, 93, 94, 95, 167, 168, 169, 170,
+        230, 231, 232, 234, 235, 69, 99, 101, 105, 119, 131, 138, 258]
+H = btc.H
+
+def flip(p):
+    a = [i for i, c in enumerate(p) if c.isalpha()]
+    if not a:
+        return p
+    c = list(p)
+    c[a[0]] = c[a[0]].lower()
+    c[a[-1]] = c[a[-1]].upper()
+    return "".join(c)
+
+def masks():
+    out = {0, (1 << len(VIOL)) - 1}
+    for i in range(len(VIOL)):
+        out.add(1 << i)
+    # Four four-paragraph replica groups, in all non-empty combinations.
+    groups = [0xF << (4 * i) for i in range(4)]
+    for combo in range(1, 1 << 4):
+        m = 0
+        for i, g in enumerate(groups):
+            if (combo >> i) & 1:
+                m |= g
+        out.add(m)
+    return sorted(out)
+
+def main():
+    path = Path(__file__).resolve().parent / "base_chapter_lf.txt"
+    P = path.read_text(encoding="utf-8").split("\n\n")
+    assert len(P) == 273, len(P)
+    assert sum(map(len, P)) + 2 * (len(P) - 1) == 45450
+    print("PRECHECK PASS: 273 paragraphs, canonical LF/LF base = 45450 bytes")
+    flip_map = {i: flip(p) for i, p in enumerate(P)}
+    axis_set = set(VIOL)
+    candidates = masks()
+    print("MASKS", len(candidates), "axes", len(VIOL), "indices 0..5")
+    hits = 0
+    for join_name, sep in [("CRLFCRLF", b"\r\n\r\n"), ("LFLF", b"\n\n")]:
+        for suffix_name, suffix in [("LF", b"\n"), ("CRLF", b"\r\n")]:
+            for mask in candidates:
+                selected = {VIOL[i] for i in range(len(VIOL)) if (mask >> i) & 1}
+                text = sep.join((flip_map[i] if i in selected else P[i]).encode("utf-8")
+                                for i in range(273)) + suffix
+                digest = hashlib.md5(text).hexdigest()
+                for ix in range(6):
+                    addr = btc.addr_from_md5hex(digest, (44 + H, 0 + H, 0 + H, 0, ix))
+                    if addr == TARGET:
+                        hits += 1
+                        name = f"HIT_{join_name}_{suffix_name}_{mask}_{ix}.bin"
+                        Path(name).write_bytes(text)
+                        print("*** HIT", name, "md5", digest, "address", addr, flush=True)
+            print("DONE", join_name, "terminal", suffix_name,
+                  "masks", len(candidates), "hits_so_far", hits, flush=True)
+    print("FINAL hits", hits, flush=True)
+
+if __name__ == "__main__":
+    main()
