@@ -17,9 +17,15 @@ jobs:
       - name: install
         run: pip install --quiet coincurve
       - name: run bounded paragraph-edge sweep
-        run: set -o pipefail\n          python ci/aoi_paragraph_edge.py | tee aoi_paragraph_edge.log
+        shell: bash
+        run: |
+          set -euo pipefail
+          python ci/aoi_paragraph_edge.py | tee aoi_paragraph_edge.log
       - name: terminal-newline-byte probe
-        run: set -o pipefail\n          python ci/aoi_trailing_newline_probe.py | tee aoi_trailing_newline_probe.log
+        shell: bash
+        run: |
+          set -euo pipefail
+          python ci/aoi_trailing_newline_probe.py | tee aoi_trailing_newline_probe.log
       - name: upload-terminal-newline-results
         if: always()
         uses: actions/upload-artifact@v4
