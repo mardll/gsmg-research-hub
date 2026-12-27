@@ -163,7 +163,13 @@ def wif_uncompressed(priv_bytes: bytes) -> str:
 
 
 def priv_to_address_uncompressed(priv_bytes: bytes):
+    # A 32-byte secp256k1 private key must be in [1, N-1]. Do not reduce
+    # out-of-range byte strings modulo N: the upstream ecdsa oracle rejects them.
+    if len(priv_bytes) != 32:
+        return None, None
     k = int.from_bytes(priv_bytes, "big")
+    if not 1 <= k < N:
+        return None, None
     pt = scalar_mult(k)
     if pt is None:
         return None, None
@@ -339,6 +345,17 @@ def selftest() -> bool:
     part3 = raw[:8] == b"Salted__" and len(raw) == 96 and raw[8:16].hex() == "3ab585348552415d"
     print(f"bentuk blob asli (96 byte, salt 3ab585...): {'OK' if part3 else 'GAGAL'}")
     ok &= part3
+
+    # secp256k1 private scalars outside [1, N-1] must be rejected, not
+    # silently reduced modulo N (which could create a false address match).
+    part4 = (
+        priv_to_address_uncompressed(bytes(32)) == (None, None)
+        and priv_to_address_uncompressed(N.to_bytes(32, "big")) == (None, None)
+        and priv_to_address_uncompressed((N + 1).to_bytes(32, "big")) == (None, None)
+        and priv_to_address_uncompressed(b"\\x01") == (None, None)
+    )
+    print(f"invalid private-scalar range checks: {'OK' if part4 else 'GAGAL'}")
+    ok &= part4
 
     print("SELFTEST OK" if ok else "SELFTEST GAGAL")
     return ok
