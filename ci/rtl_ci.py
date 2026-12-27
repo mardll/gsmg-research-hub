@@ -88,14 +88,11 @@ def flips(p):
         return p
     c = list(p)
     c[a[0]] = c[a[0]].lower()
-    if _RAW == "S1":
-        import re as _re
-        _m = _re.search(r"[.!?](?=\s|$)", p)
-        _seg = p[:_m.end()] if _m else p
-        _t = [i for i, ch in enumerate(_seg) if ch.isalpha()]
-        _j = _t[-1] if _t else a[-1]
-    else:
-        _j = a[-1]
+    # S1 uses the demonstrated paragraph-edge rule: lower the paragraph's
+    # first alphabetic character and uppercase its final alphabetic character.
+    # The Block-2 example explicitly changes paragraph-initial "I" and the
+    # paragraph-final "himself" -> "himselF"; it does NOT stop at sentence 1.
+    _j = a[-1]
     c[_j] = c[_j].upper()
     return "".join(c)
 
