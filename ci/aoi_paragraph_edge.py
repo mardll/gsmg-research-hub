@@ -36,7 +36,7 @@ def b58decode(s):
     return b"\0"*(len(s)-len(s.lstrip("1")))+raw
 def keyforms():
     raw=b58decode(BLOCK44_WIF)
-    assert len(raw)==38 and raw[0]==0x80 and raw[-1]==1
+    assert len(raw)==38 and raw[0]==0x80 and raw[-5]==1 and raw[-4:]==hashlib.sha256(hashlib.sha256(raw[:-4]).digest()).digest()[:4], (len(raw),raw.hex())
     return (BLOCK44_WIF,raw[1:-5].hex())
 def address(d,ix):
     m=btc.entropy_to_mnemonic(bytes.fromhex(d))
