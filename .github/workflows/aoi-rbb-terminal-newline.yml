@@ -1,0 +1,42 @@
+name: aoi-rbb-terminal-newline-probe
+
+on:
+  push:
+    branches:
+      - aoi-rbb-terminal-newline-20261227
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: preflight-calibration
+        run: |
+          python - <<'PY'
+          import sys, hashlib
+          sys.path.insert(0, 'ci')
+          import btc
+          h = '9dd2efb9bc976c2095bd534d7b8d431c'
+          a = btc.addr_from_md5hex(h)
+          assert a == '19TbyN5KCg1Lg7qHwezifsLVcdSa2Rj5KN', a
+          h76 = hashlib.md5(b'EMERGENCY TOMI climate EMERGENCY').hexdigest()
+          a76 = btc.addr_from_md5hex(h76)
+          assert a76 == '13Cv6SXUnzGDT8JHqzzJ8xMPtsSdhJA4wd', a76
+          print('PASS Stage One and Block 76 calibration')
+          PY
+      - name: terminal-newline-probe
+        run: python ci/aoi_trailing_newline_probe.py | tee aoi_trailing_newline_probe.log
+      - name: upload-results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aoi-rbb-terminal-newline-probe
+          path: aoi_trailing_newline_probe.log
+          retention-days: 14
