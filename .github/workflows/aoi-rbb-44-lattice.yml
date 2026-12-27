@@ -20,7 +20,7 @@ jobs:
       - name: install
         run: pip install --quiet coincurve
       - name: exhaustive-44-residue-sweep
-        run: python ci/aoi_44_lattice.py | tee aoi_44_lattice.log
+        run: set -o pipefail\n          python ci/aoi_44_lattice.py | tee aoi_44_lattice.log
       - name: upload-results
         if: always()
         uses: actions/upload-artifact@v4
