@@ -41,6 +41,7 @@ jobs:
           assert len(p) == 273
           sample = rtl_ci.flips(p[4])
           assert sample[0].islower(), sample
+          assert sample[-1].isupper(), sample
           print('PASS: no suffix; Stage One + Block76 calibration; 273 paragraphs; S1 transform active')
           PY
       - name: exhaustive-shard
