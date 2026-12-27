@@ -47,3 +47,12 @@ Workflow: https://github.com/mardll/gsmg-research-hub/actions/runs/52135906659
 - A green Actions conclusion is not a puzzle solve.
 - A negative result is valid only for the exact candidate space, serialization, index and code version recorded above.
 - A solution requires an exact candidate-text match through the certified pipeline to the live address 14zMkTgaVXJcxdh4JdWi29MLRR44iUSG9W.
+
+
+## Correction added 2026-12-28 — separate the two Block 77 puzzles
+
+The earlier eight-item / Block-44-link hypothesis was imported from the **first-run Quizchain Block 77** thread dated 2019-05-03. That puzzle used eight items in two sets of four and the first-run Block-44 WIF. It is not the July 2019 Quizchain2 Real Big Block Stage Two, whose published question is the full Wattpad chapter and whose original announcement has no Format, TOMI, or link field. The prior RBB eight-item Actions run was cancelled; do not rerun it without a direct textual bridge from the July puzzle.
+
+The chapter's "first four and last four words" clue is a different extraction instruction. The strongest reading is the first and last four words of the quoted Hal paragraph, echoed in the two quoted fragments immediately after the clue. See `research/AOI_RBB_CLUE_RECONSTRUCTION_20261228.md` for the detailed paragraph audit and exact group positions.
+
+Also, the 272/273 Wattpad paragraph-ID verification establishes the current served paragraph text, not historical identity with Aoi's July 2019 editor buffer. The author explicitly noted that edits to her Wattpad stories can make their MD5 differ from the original puzzle text. Historical source-byte recovery remains a top priority.
