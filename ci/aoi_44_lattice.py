@@ -35,7 +35,7 @@ def mutate(p, mode):
     elif mode == "tail_only":
         q[pos[-1]] = q[pos[-1]].upper()
     elif mode == "s1":
-        m = re.search(r"[.!?](?=\\s|$)", p)
+        m = re.search(r"[.!?](?=\s|$)", p)
         seg = p[:m.end()] if m else p
         sp = alpha_positions(seg)
         if sp:
@@ -51,11 +51,11 @@ def address(md5hex, index):
 
 def load():
     path = os.path.join(HERE, "base_chapter_lf.txt")
-    p = open(path, encoding="utf-8").read().split("\\n\\n")
+    p = open(path, encoding="utf-8").read().split("\n\n")
     assert len(p) == 273, len(p)
     assert sum(map(len, p)) + 2 * (len(p)-1) == 45450
-    assert hashlib.md5("\\n\\n".join(p).encode()).hexdigest() == "46a308c279540a33e977ea1f660e8458"
-    assert hashlib.md5("\\r\\n\\r\\n".join(p).encode()).hexdigest() == "bd07e6ee209c5ab65d874bbbcfccda18"
+    assert hashlib.md5("\n\n".join(p).encode()).hexdigest() == "46a308c279540a33e977ea1f660e8458"
+    assert hashlib.md5("\r\n\r\n".join(p).encode()).hexdigest() == "bd07e6ee209c5ab65d874bbbcfccda18"
     return p
 
 def main():
@@ -67,7 +67,7 @@ def main():
     assert b76 == "13Cv6SXUnzGDT8JHqzzJ8xMPtsSdhJA4wd", b76
     P = load()
     modes = ("both_para", "head_only", "tail_only", "s1")
-    joins = (("\\r\\n\\r\\n", "CRLF2"), ("\\n\\n", "LF2"))
+    joins = (("\r\n\r\n", "CRLF2"), ("\n\n", "LF2"))
     hits, texts, derivations = [], 0, 0
     t0 = time.time()
     for residue in range(44):
@@ -89,7 +89,7 @@ def main():
                             hits.append(item)
                             out = os.path.join(HERE, "HIT_44_LATTICE.txt")
                             with open(out, "w", encoding="utf-8", newline="") as f:
-                                f.write(repr(item) + "\\n")
+                                f.write(repr(item) + "\n")
                                 f.write(body)
                             print("HIT", item, flush=True)
     assert texts == 44 * 2 * 4 * 2, texts
