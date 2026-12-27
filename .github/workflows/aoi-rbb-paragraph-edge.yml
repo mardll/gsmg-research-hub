@@ -1,0 +1,27 @@
+name: aoi-rbb-paragraph-edge
+on:
+  push:
+    branches:
+      - aoi-rbb-paragraph-edge-20261227
+permissions:
+  contents: read
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install
+        run: pip install --quiet coincurve
+      - name: run bounded paragraph-edge sweep
+        run: python ci/aoi_paragraph_edge.py | tee aoi_paragraph_edge.log
+      - name: upload-results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aoi-rbb-paragraph-edge-results
+          path: aoi_paragraph_edge.log
+          retention-days: 14
