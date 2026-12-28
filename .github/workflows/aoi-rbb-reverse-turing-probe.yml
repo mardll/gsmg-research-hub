@@ -9,6 +9,7 @@ on:
       - "tools/aoi_rbb/per_paragraph_case_probe.py"
       - "tools/aoi_rbb/per_sentence_case_probe.py"
       - "tools/aoi_rbb/tail_word_case_probe.py"
+      - "tools/aoi_rbb/section_selector_audit.py"
       - "tools/aoi_rbb/section_end_probe.py"
       - "tools/aoi_rbb/independent_verify.py"
   workflow_dispatch:
@@ -52,6 +53,7 @@ jobs:
           python tools/aoi_rbb/section_end_probe.py
           python tools/aoi_rbb/independent_verify.py
           python tools/aoi_rbb/thistwo_null_audit.py
+          python tools/aoi_rbb/section_selector_audit.py
       - name: Upload exact inputs and results
         if: always()
         uses: actions/upload-artifact@v4
@@ -71,5 +73,6 @@ jobs:
             aoi_rbb_tail_word_candidates/
             aoi_rbb_section_end_candidates/
             aoi_rbb_thistwo_null_audit.json
+            aoi_rbb_section_selector_audit.json
           if-no-files-found: warn
           retention-days: 30
