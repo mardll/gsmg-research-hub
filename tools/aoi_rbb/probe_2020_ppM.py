@@ -98,7 +98,7 @@ def main() -> int:
     p73 = paragraphs[72]
     lines = p73.split("\n")
     assert len(lines) == 2
-    assert "ppM" in p73 and p73.startswith('"Tell') and p73.endswith('past\'"."')
+    assert "ppM" in p73 and p73.startswith('"Tell') and p73.endswith("past'\".")
 
     # Find the ordered THOMAS embedding. T is the paragraph/sentence anchor;
     # H, O, M, A, S are the following letter sites, with M already upper-case.
