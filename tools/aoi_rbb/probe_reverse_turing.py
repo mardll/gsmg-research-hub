@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Small hypothesis matrix for the RBB Reverse Turing Test clue.
 
+# Workflow currently also executes the per-paragraph first-occurrence probe.
+
 Independent address recomputation, first-occurrence probes (duplicate-letter multiplicity; paragraph scopes and independent per-paragraph mode), and the THISTWO permutation-null audit are run by companion workflow steps.
 
 No lexical wordlist search. Uses the Stage-One edge case-flip operation on
