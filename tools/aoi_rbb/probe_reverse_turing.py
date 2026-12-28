@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Small hypothesis matrix for the RBB Reverse Turing Test clue.
 
+Independent address recomputation is run by the companion workflow step.
+
 No lexical wordlist search. Uses the Stage-One edge case-flip operation on
 explicitly clue-derived paragraph sets only, with a strict byte/crypto gate.
 """
