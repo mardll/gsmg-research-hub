@@ -60,3 +60,9 @@ The two current RBB escrow addresses remain unmatched. These experiments falsify
 
 ## Strategic decision
 Do not repeat the tested scopes. The exact phrase “at the end of the relevant paragraphs” makes a last-word or final-four-word scope more defensible than arbitrary interior sentence boundaries. Next step is a deterministic census of paragraph-final words and first-occurrence positions in the Satoshi Code and the three authored FFWW quartets, then a narrowly declared probe only if one selector is justified by text.
+
+## Final-word / final-four-word scope — E-RBB-018
+
+Because the RBB text says "at the end of the relevant paragraphs" and explicitly references the last four words of a hinting paragraph, a bounded probe treated each paragraph's final word and final four words as separate scopes. It tested six clue-derived paragraph sets, four identity strings, first-occurrence-only and first-occurrence-plus-Stage-One-edge modes, both joins and indices 0-5. The workflow completed successfully: 96 hypotheses, 1,152 derivations. Independent verification of all accumulated result files covered 3,144 addresses, zero mismatches, zero target hits. Run: https://github.com/mardll/gsmg-research-hub/actions/runs/52205298277.
+
+The final-word / final-four-word interpretation is negative only for the declared names and sets. The remaining gap is a clue-derived selector that chooses some smaller unit or a different operation; do not repeat these exact windows.
