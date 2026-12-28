@@ -99,7 +99,7 @@ def main() -> int:
             "status": "PASS",
         },
         "target_addresses": [LIVE_TARGET, OLD_TARGET],
-        "derivation_indices": [0],
+        "derivation_indices": list(range(6)),
         "hypotheses": {},
         "hits": [],
     }
@@ -116,18 +116,22 @@ def main() -> int:
         for sep_name, sep in (("CRLFCRLF", b"\r\n\r\n"), ("LFLF", b"\n\n")):
             body = transformed_body(paragraphs, selected, sep)
             md5 = hashlib.md5(body).hexdigest()
-            address = btc.addr_from_md5hex(md5)  # m/44'/0'/0'/0/0
-            matched = address in (LIVE_TARGET, OLD_TARGET)
+            addresses = {}
+            for index in range(6):
+                path = (44 + btc.H, btc.H, btc.H, 0, index)
+                addresses[str(index)] = btc.addr_from_md5hex(md5, path)
+            matched = {i: a for i, a in addresses.items() if a in (LIVE_TARGET, OLD_TARGET)}
             item["serializations"][sep_name] = {
                 "bytes": len(body),
                 "md5": md5,
-                "address_index_0": address,
-                "match": matched,
+                "addresses_by_index": addresses,
+                "matches": matched,
             }
             if matched:
                 result["status"] = "HIT_REQUIRES_INDEPENDENT_REPRODUCTION"
-                hit = {"hypothesis": name, "serialization": sep_name, "md5": md5, "address": address}
-                result["hits"].append(hit)
+                for index, address in matched.items():
+                    hit = {"hypothesis": name, "serialization": sep_name, "md5": md5, "index": int(index), "address": address}
+                    result["hits"].append(hit)
                 (out_dir / f"{name}_{sep_name}.bin").write_bytes(body)
         result["hypotheses"][name] = item
 
