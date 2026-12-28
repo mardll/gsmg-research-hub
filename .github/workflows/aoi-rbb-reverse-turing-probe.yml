@@ -40,6 +40,7 @@ jobs:
         run: |
           python tools/aoi_rbb/probe_reverse_turing.py
           python tools/aoi_rbb/independent_verify.py
+          python tools/aoi_rbb/thistwo_null_audit.py
       - name: Upload exact inputs and results
         if: always()
         uses: actions/upload-artifact@v4
@@ -48,5 +49,6 @@ jobs:
           path: |
             aoi_rbb_probe_results.json
             aoi_rbb_probe_candidates/
+            aoi_rbb_thistwo_null_audit.json
           if-no-files-found: warn
           retention-days: 30
