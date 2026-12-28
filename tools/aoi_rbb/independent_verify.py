@@ -133,6 +133,7 @@ def main() -> int:
         ROOT / "aoi_rbb_probe_results.json",
         ROOT / "aoi_rbb_case_code_results.json",
         ROOT / "aoi_rbb_per_paragraph_results.json",
+        ROOT / "aoi_rbb_per_sentence_results.json",
     ]
     total = 0
     mismatches = []
