@@ -70,3 +70,34 @@ Paragraph initials 73-87 in the Reverse Turing Test section are exactly THISTWOI
 3. Test only interpretations that make predictions about the contents/order of both groups (e.g., one is the test path and the other the fallback path); reject any model that only explains one group.
 4. Do not append Block44 WIF, a TOMI word, or a double-pipeline step unless this RBB section provides a direct bridge.
 5. Only after a deterministic rule is selected, derive a tiny candidate set and compare exact full-pipeline target outputs.
+ 
+## E-RBB-008 — bounded Reverse-Turing candidate matrix (2026-12-28)
+Two GitHub Actions runs succeeded:
+- Primary computation: https://github.com/mardll/gsmg-research-hub/actions/runs/52200282840
+- Independent address recomputation: https://github.com/mardll/gsmg-research-hub/actions/runs/52200440748
+
+Preflight:
+- Base chapter has 273 paragraphs and 45,450 characters when serialized with LF-LF paragraph separators.
+- Exact base MD5 gates passed: LF-LF 46a308c279540a33e977ea1f660e8458; CRLF-CRLF bd07e6ee209c5ab65d874bbbcfccda18.
+- Stage One MD5 9dd2efb9bc976c2095bd534d7b8d431c -> 19TbyN5KCg1Lg7qHwezifsLVcdSa2Rj5KN passed.
+
+Five explicit selectors were tested using the Stage-One edge operation (lowercase first alphabetic char, uppercase last alphabetic char) for CRLF-CRLF and LF-LF, BIP44 index 0:
+1. H1, non-ITASM within ¶80-87: paragraphs 81,82,87; initials VWB.
+2. H2, all ¶80-87: initials IVWTSITB.
+3. H3, non-ITASM within ¶73-87: paragraphs 74,78,79,81,82,87; initials HWOVWB.
+4. H4, first 4 only: ¶80-83; initials IVWT.
+5. H5, second 4 only: ¶84-87; initials SITB.
+
+Result: 10/10 derivations completed; no address matched either live RBB target 14zMkTgaVXJcxdh4JdWi29MLRR44iUSG9W or old escrow 1EFojcAo2vbhRGCGCa7q8Wwvzss28mhQYC.
+
+Independent verification:
+- Primary oracle is the dependency-free btc.py from immutable source commit 8ee5b69c1297739a9b1c51cb9ee2021e02f6bb3b.
+- A second implementation uses cryptography/OpenSSL secp256k1 plus separate BIP39 entropy/mnemonic, PBKDF2-HMAC-SHA512, BIP32 child derivation, compressed public keys, HASH160, and Base58Check.
+- Stage-One vector passed under both.
+- All 10 candidate addresses were independently recomputed: 0 mismatches, 0 target hits.
+
+Interpretation:
+This closes only five simple Stage-One edge-flip selector transfers, two paragraph serializations, index 0, current chapter bytes. It does not falsify the THISTWO structural clue itself; it falsifies these five attempted operational readings. It does not cover alternate historical July 2019 bytes, other selectors, sentence-internal or interior-letter operations, or nonzero derivation indices.
+
+Next decision:
+Do not widen this to a blind selector/wordlist sweep. Investigate the actual meaning of the “two ways” sentence and whether the two 4-paragraph groups encode separate operations or two parts of one construction. Derive any next candidate only if both groups jointly predict a deterministic transform. In parallel, pursue recovery of the July 23-30 2019 source revision.
