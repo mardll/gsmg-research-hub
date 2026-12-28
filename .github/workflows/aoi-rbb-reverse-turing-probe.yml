@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install independent verifier dependency
+        run: python -m pip install --disable-pip-version-check "cryptography==45.0.3"
       - name: Fetch immutable, audited BIP39/BIP32 oracle
         shell: bash
         run: |
@@ -34,9 +36,10 @@ jobs:
       - name: Calibrate the exact wallet oracle
         run: |
           python tools/aoi_rbb/btc.py
-      - name: Run the bounded Reverse-Turing hypothesis matrix
+      - name: Run the bounded Reverse-Turing hypothesis matrix and independent audit
         run: |
           python tools/aoi_rbb/probe_reverse_turing.py
+          python tools/aoi_rbb/independent_verify.py
       - name: Upload exact inputs and results
         if: always()
         uses: actions/upload-artifact@v4
