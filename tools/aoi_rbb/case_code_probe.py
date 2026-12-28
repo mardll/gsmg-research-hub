@@ -34,7 +34,7 @@ BASES={
  b"\r\n\r\n":"bd07e6ee209c5ab65d874bbbcfccda18"
 }
 IDENTITIES=("HALFINNEY","THOMAS","SATOSHI","HAROLDTHOMASFINNEY")
-SCOPES={"satoshi_code":(175,246),"whole_chapter":(1,273)}
+SCOPES={"satoshi_code":(175,246),"whole_chapter":(1,273),"ffww_second_coming":(5,8),"ffww_purpose_grycoin":(93,96),"ffww_my_identity":(168,171)}
 FFWW_GROUPS=((5,6,7,8),(93,94,95,96),(168,169,170,171))
 
 
