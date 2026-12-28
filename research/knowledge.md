@@ -137,3 +137,9 @@ The method therefore includes clue-driven interior/sentence-position case change
 
 ## Strategic decision E-RBB-013
 Stop generic RBB hash expansion. The next meaningful unit of work is to reconstruct the selector grammar from Stage One, Block 2, Block 29 and the RBB Satoshi Code passage. The best external evidence is still with u/puzzleponky. Within public evidence, inspect the exact "Satoshi Code" rule and the three unbroken authored FFWW groups versus the interrupted Finney quotation. Any new hash experiment must specify a selector and boundary type first; no more broad case-toggle sweeps.
+ 
+## E-RBB-013 — repeated signature selector
+The current text has three contiguous authored FFWW quartets with paragraph-final STNM at ¶5-8 (Second Coming), ¶93-96 (Purpose of Grycoin) and ¶168-171 (My Identity). The embedded Finney quote is FFWIW with an I paragraph interrupting the last two W paragraphs. A deterministic selector "all maximal contiguous FFWW quartets ending STNM" explains the repeated authored motifs and excludes the interrupted quotation. This is a structural selector candidate, not a new cryptographic candidate: those three groups and simple paragraph-edge transforms were already covered by prior experiments. See AOI_RBB_CALIBRATION_MATRIX_20261228.md.
+
+## Corrected experiment priorities
+The source-body history is now lower priority than the selection/position grammar. The most valuable missing information is the unpublished Block 2 method held by u/puzzleponky. The cross-block examples show paragraph-edge, sentence-edge and interior-word changes, so do not assume a universal first/last paragraph rule. The next local task is a selector-grammar table and its predictions, not another generic hash expansion.
