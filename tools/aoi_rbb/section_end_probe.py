@@ -32,7 +32,9 @@ SETS={
  "section_final_plus_Finney_four":[181,208,214,220,231,232,233,235],
  "section_headings_plus_Finney_four":[176,182,209,215,231,232,233,235],
  "section_final_plus_Finney_plus_instruction":[181,208,214,220,231,232,233,235,236],
- "section_headings_plus_Finney_plus_instruction":[176,182,209,215,231,232,233,235,236]
+ "section_headings_plus_Finney_plus_instruction":[176,182,209,215,231,232,233,235,236],
+ "non_THOASIM_Satoshi_Code_exceptions_8":[182,209,215,231,232,233,235,236],
+ "non_THOASIM_Satoshi_Code_exceptions_without_instruction_7":[182,209,215,231,232,233,235]
 }
 
 def first_alpha(p):
@@ -69,6 +71,14 @@ def main():
     assert btc.addr_from_md5hex(STAGE1_MD5)==STAGE1_ADDR
 
     modes=("upper_final_only","stage1_edge_flip","lower_initial_only")
+    # Direct sign-letter exception census inside the Satoshi Code:
+    # ITASM are the recognized initials; exactly eight paragraphs remain.
+    exception8=SETS["non_THOASIM_Satoshi_Code_exceptions_8"]
+    exception_initials="".join(next((ch.upper() for ch in paragraphs[p-1] if ch.isalpha()),"?") for p in exception8)
+    exception_endings="".join(next((ch.upper() for ch in reversed(paragraphs[p-1]) if ch.isalpha()),"?") for p in exception8)
+    assert exception_initials=="BCDFFWWW", exception_initials
+    assert exception_endings=="INKSTNMH", exception_endings
+    assert sorted(exception_endings)==sorted("THINKSMN")
     result={
       "status":"PASS_NO_HIT",
       "source":"ci/base_chapter_lf.txt",
@@ -78,7 +88,14 @@ def main():
         "subsection_headings":"YINK",
         "four_subsection_final_paragraphs":"TENS",
         "Finney_FFWW_paragraphs":"STNM",
-        "section_final_plus_Finney":"TENSSTNM"
+        "section_final_plus_Finney":"TENSSTNM",
+        "non_THOASIM_exception_paragraphs":{
+          "paragraphs":exception8,
+          "initials":exception_initials,
+          "last_letters":exception_endings,
+          "anagram_candidate":"THINKSMN",
+          "anagram_exact":True
+        }
       },
       "modes":list(modes),
       "joins":["CRLFCRLF","LFLF"],
