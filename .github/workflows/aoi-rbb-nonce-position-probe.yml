@@ -1,0 +1,60 @@
+name: Aoi RBB explicit nonce-position probe
+
+on:
+  push:
+    branches: [aoi-rbb-strategy-shift-20261228]
+    paths:
+      - "tools/aoi_rbb/nonce_position_probe.py"
+      - "tools/aoi_rbb/independent_verify_nonce_positions.py"
+      - ".github/workflows/aoi-rbb-nonce-position-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-nonce-positions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install independent verifier dependency
+        run: python -m pip install --disable-pip-version-check "cryptography==45.0.3"
+      - name: Fetch immutable calibrated oracle and BIP39 wordlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tools/aoi_rbb
+          BASE="https://raw.githubusercontent.com/gucci-strollers-2024-baller-4life/grycoin-archive/8ee5b69c1297739a9b1c51cb9ee2021e02f6bb3b/ci"
+          curl --fail --silent --show-error --location "$BASE/btc.py" -o tools/aoi_rbb/btc.py
+          curl --fail --silent --show-error --location "$BASE/bip39_english.txt" -o tools/aoi_rbb/bip39_english.txt
+          test "$(git hash-object tools/aoi_rbb/btc.py)" = "257a4abc136a5ed121531fe9e35f866214966750"
+          test "$(git hash-object tools/aoi_rbb/bip39_english.txt)" = "942040ed50f7205cafc465496229128ba4f78e75"
+          python - <<'PY'
+          from pathlib import Path
+          words = Path("tools/aoi_rbb/bip39_english.txt").read_text().split()
+          assert len(words) == 2048
+          print("Pinned oracle and 2048-word BIP39 list verified.")
+          PY
+      - name: Compile probe and independent verifier
+        run: python -m py_compile tools/aoi_rbb/nonce_position_probe.py tools/aoi_rbb/independent_verify_nonce_positions.py
+      - name: Calibrate Stage-One address derivation
+        run: python tools/aoi_rbb/btc.py
+      - name: Run exact-position nonce candidate matrix
+        run: python tools/aoi_rbb/nonce_position_probe.py
+      - name: Independently recompute every candidate address
+        run: python tools/aoi_rbb/independent_verify_nonce_positions.py
+      - name: Upload exact candidate and verifier results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aoi-rbb-nonce-position-probe
+          path: |
+            aoi_rbb_nonce_position_results.json
+            aoi_rbb_nonce_position_independent.json
+            aoi_rbb_nonce_position_hits/
+          if-no-files-found: warn
+          retention-days: 30
