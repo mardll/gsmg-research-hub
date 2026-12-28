@@ -270,3 +270,36 @@ Three independent text scopes were tested: the selected paragraphs as one ordere
 Result: 12 candidate hypotheses, 24 text serializations, 144 address derivations, no hit. The full independent cryptographic verifier checked 3,612 addresses across all current families, with 0 mismatches and 0 escrow hits. Block2/YANG, Block29/AOI, Stage-One and base digest gates passed.
 
 This rejects THINKSMN as a direct first-occurrence capitalization code for those scopes. It does not prove the anagram is meaningless. Do not permute it or generate random anagrams; the next task is to understand the roles of M and N from the adjacent explicit text, then predict a new selector or operation from a phrase actually in the chapter.
+
+## E-RBB-022 — paragraph 15 2020 + paragraph 73 ppM / THOMAS probe (2026-12-28)
+A source-driven small matrix tested whether the unique numeric-only paragraph 2020 points to two T edge positions in paragraph 73, while the planted interior M in ppM seeds a Block-29-style THOMAS name marking.
+
+Verified source observations:
+- Paragraph 15 is exactly 2020 and is the rewritten counterpart of the earlier Block-29 scene's Still 21st Century.
+- Paragraph 73 begins with T and ends with t.
+- An in-order THOMAS embedding exists inside paragraph 73: T in Tell, H in the, O in Aoi, M in ppM, A in again, S in sure. The M is already uppercase.
+- The paragraph offsets are zero-based: T=1, H=38, O=61, M=84, A=86, S=154.
+
+The dedicated workflow completed successfully: https://github.com/mardll/gsmg-research-hub/actions/runs/52230709856
+
+Preflight:
+- 273 paragraphs; all 10 internal Wattpad break tags were rendered consistently across the whole document.
+- All eight known internal-break/outer-join base MD5 gates passed: none/space/LF/CRLF × LF-LF/CRLF-CRLF.
+- The Stage-One MD5-to-address vector passed at index 0.
+
+Five edge/name geometries were tested for each of the eight serialization combinations (40 candidates total):
+1. Uppercase THOMAS marks H/O/A/S only (preserve T anchor and planted M).
+2. Stage-One first-down/final-up on the whole paragraph 73.
+3. The same edge operation on each of paragraph 73's two internal line segments.
+4. Name marks plus paragraph-level edge transport.
+5. Name marks plus line-level edge transport.
+
+Result: 40/40 candidate derivations complete, no hit on either RBB target. A second independent BIP39/BIP32/P2PKH implementation recomputed all 40 addresses: 40/40, zero mismatches, zero escrow hits. Status: INDEPENDENT_PASS_NO_HIT.
+
+This rejects only those five exact operational interpretations. The THOMAS character embedding remains an observed pattern, but it is not a solved answer and should not be promoted to a general name-mark rule without more evidence.
+
+### Source correction: 2o2o is Block 20, not Block 16
+A secondary research note cited the 2o2o burn-address string as a Block 16 example. The archived answer table and primary author post show it belongs to Quizchain2 Block 20: question string 1AndrewYangForPresident2o2o6zmPzd, answer burn address. Block 16's answer is HE4oBEK zF3. The connection to 2020/2o2o remains a corpus observation, but the block-number attribution is corrected to 20.
+
+### Next strategic decision
+Do not broaden this into arbitrary THOMAS or ppM case search. The five declared combinations are now closed. The highest-value remaining path is historical-source recovery for the July 23–30 2019 chapter and a direct comparison against the April 2019 archived first part; separately, inspect deliberate rewrite pairs around paragraphs 15–19 only if a precise operation can be derived from the text.
