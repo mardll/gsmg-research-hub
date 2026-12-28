@@ -24,11 +24,9 @@ OUT_FILE = ROOT / "aoi_rbb_cc_2019_30_report.json"
 INDEX = "https://index.commoncrawl.org/CC-MAIN-2019-30-index"
 UA = "AoiRBB-Historical-Source-Audit/1.0 (research; single URL)"
 TARGETS = [
-    "www.wattpad.com/720888559-second",
     "https://www.wattpad.com/720888559-second",
-    "wattpad.com/720888559-second",
-    "*.wattpad.com/720888559-second",
-    "www.wattpad.com/apiv2/?m=storytext&id=720888559",
+    "http://www.wattpad.com/720888559-second",
+    "www.wattpad.com/story/720888559-second",
 ]
 MAX_RECORDS = 40
 MAX_RECORD_BYTES = 3_000_000
@@ -76,7 +74,13 @@ def digest(text: str) -> str:
 
 
 def query_index(target: str) -> tuple[list[dict], str | None]:
-    params = urlencode({"url": target, "output": "json", "limit": "1000"})
+    params = urlencode({
+        "url": target,
+        "output": "json",
+        "limit": "20",
+        "filter": "status:200",
+        "fl": "url,timestamp,status,filename,offset,length,digest"
+    })
     url = f"{INDEX}?{params}"
     try:
         raw = get(url, timeout=90).decode("utf-8", errors="replace")
@@ -146,6 +150,7 @@ def main() -> int:
     for target in TARGETS:
         records, error = query_index(target)
         query_results.append({"target_pattern": target, "records": len(records), "error": error})
+        print(json.dumps({"query": target, "records": len(records), "error": error}), flush=True)
         for record in records:
             key = (
                 record.get("url"), record.get("timestamp"),
@@ -159,8 +164,22 @@ def main() -> int:
         key=lambda x: str(x.get("timestamp", ""))
     )[:MAX_RECORDS]
 
+    all_no_capture = bool(query_results) and all(
+        not q["records"] and (q["error"] is None or "No Captures found" in q["error"])
+        for q in query_results
+    )
+    has_index_errors = any(
+        q["error"] and "No Captures found" not in q["error"]
+        for q in query_results
+    )
+    initial_status = (
+        "CAPTURES_FOUND" if records else
+        "INDEX_QUERY_INDETERMINATE" if has_index_errors else
+        "NO_CAPTURE_FOUND" if all_no_capture else
+        "NO_CAPTURE_FOUND"
+    )
     report = {
-        "status": "NO_CAPTURE_FOUND" if not records else "CAPTURES_FOUND",
+        "status": initial_status,
         "collection": "CC-MAIN-2019-30",
         "crawl_window": "2019-07-15 through 2019-07-24",
         "targets": TARGETS,
@@ -241,6 +260,8 @@ def main() -> int:
         report["status"] = "USABLE_PARAGRAPH_CAPTURE_FOUND"
     elif report["captures"]:
         report["status"] = "CAPTURES_FOUND_BUT_NOT_FULL_PARAGRAPH_CAPTURE"
+    elif has_index_errors:
+        report["status"] = "INDEX_QUERY_INDETERMINATE"
 
     OUT_FILE.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
