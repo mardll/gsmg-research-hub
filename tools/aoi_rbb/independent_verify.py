@@ -135,6 +135,7 @@ def main() -> int:
         ROOT / "aoi_rbb_case_code_results.json",
         ROOT / "aoi_rbb_per_paragraph_results.json",
         ROOT / "aoi_rbb_per_sentence_results.json",
+        ROOT / "aoi_rbb_tail_word_results.json",
     ]
     missing = [str(path) for path in files if not path.is_file()]
     assert not missing, f"Required candidate result files missing: {missing}"
