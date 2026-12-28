@@ -25,18 +25,18 @@ jobs:
           python-version: "3.12"
       - name: Install independent verifier dependency
         run: python -m pip install --disable-pip-version-check "cryptography==45.0.3"
-      - name: Fetch immutable, audited BIP39/BIP32 oracle
+      - name: Verify pinned vendored BIP39/BIP32 oracle and wordlist
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p tools/aoi_rbb
-          BASE="https://raw.githubusercontent.com/gucci-strollers-2024-baller-4life/grycoin-archive/8ee5b69c1297739a9b1c51cb9ee2021e02f6bb3b/ci"
-          curl --fail --silent --show-error --location "$BASE/btc.py" -o tools/aoi_rbb/btc.py
-          curl --fail --silent --show-error --location "$BASE/bip39_english.txt" -o tools/aoi_rbb/bip39_english.txt
-          echo "btc.py sha256:"
-          sha256sum tools/aoi_rbb/btc.py
-          echo "wordlist sha256:"
-          sha256sum tools/aoi_rbb/bip39_english.txt
+          test "$(git hash-object tools/aoi_rbb/btc.py)" = "257a4abc136a5ed121531fe9e35f866214966750"
+          test "$(git hash-object tools/aoi_rbb/bip39_english.txt)" = "942040ed50f7205cafc465496229128ba4f78e75"
+          python - <<'PY'
+          from pathlib import Path
+          words = Path("tools/aoi_rbb/bip39_english.txt").read_text().split()
+          assert len(words) == 2048, len(words)
+          print("Pinned oracle files verified; BIP39 word count:", len(words))
+          PY
       - name: Calibrate the exact wallet oracle
         run: |
           python tools/aoi_rbb/btc.py
