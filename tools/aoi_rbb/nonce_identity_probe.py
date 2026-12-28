@@ -142,12 +142,11 @@ def main():
     for set_name,selected in SETS.items():
         for code_name,code in CODES.items():
             for scope in scopes:
-                if scope=="Satoshi_Code_section" and set_name!="non_THOASIM_exceptions_8":
-                    # This named scope intentionally represents the full subsection,
-                    # independent of the narrower set selector.
-                    scope_paragraphs=list(range(175,247))
-                else:
-                    scope_paragraphs=selected
+                if scope=="Satoshi_Code_section" and set_name!="Satoshi_Code_section":
+                    # The full-section scope is its own selector, not a duplicate
+                    # run of the same 72 paragraphs under each exception-set label.
+                    continue
+                scope_paragraphs=selected
                 transformed,positions,scope_info=apply_scope(paragraphs,scope_paragraphs,code,scope)
                 for mode in results["modes"]:
                     candidate=list(transformed)
