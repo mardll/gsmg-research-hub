@@ -36,10 +36,10 @@ END_P=246
 FFWW_GROUPS=((5,6,7,8),(93,94,95,96),(168,169,170,171))
 
 
-def first_occurrence_positions(paragraphs:list[str],identity:str):
+def first_occurrence_positions(paragraphs:list[str],identity:str,start_p:int=START_P,end_p:int=END_P):
     wanted=set(identity.upper())
     found={}
-    for pno in range(START_P,END_P+1):
+    for pno in range(start_p,end_p+1):
         paragraph=paragraphs[pno-1]
         for offset,ch in enumerate(paragraph):
             u=ch.upper()
@@ -52,8 +52,8 @@ def first_occurrence_positions(paragraphs:list[str],identity:str):
     return found
 
 
-def upper_first_occurrences(paragraphs:list[str],identity:str):
-    found=first_occurrence_positions(paragraphs,identity)
+def upper_first_occurrences(paragraphs:list[str],identity:str,start_p:int=START_P,end_p:int=END_P):
+    found=first_occurrence_positions(paragraphs,identity,start_p,end_p)
     out=list(paragraphs)
     for letter,(pno,offset,ch) in found.items():
         if ch.islower():
@@ -100,7 +100,7 @@ def calibrate_known_examples():
 
     # Run-1 Block 29: the clue selects sentence 2; the first A/O/I encode AOI.
     block29="A pleasant female voice."
-    b29,found=upper_first_occurrences([block29],"AOI")
+    b29,found=upper_first_occurrences([block29],"AOI",1,1)
     assert b29[0]=="A pleasant female vOIce."
     assert set(found)==set("AOI")
     return {"block2_YANG":"PASS","block29_AOI":"PASS"}
