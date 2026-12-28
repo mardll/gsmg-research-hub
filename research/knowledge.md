@@ -173,3 +173,26 @@ The independent verifier used a separate cryptography/OpenSSL secp256k1 implemen
 
 ## Current strategic boundary
 The declared whole-chapter, Satoshi-Code, FFWW, non-THOASIM, per-paragraph, first-sentence and last-sentence first-occurrence families are now closed for the four stated identities and the two declared serialization joins at indices 0-5. Do not repeat these. Remaining plausible clue-led units are narrower: last four words / final word of relevant paragraphs; selected positions within the Satoshi quote; or other target string directly derived from the exact clue. Before another wallet test, write the exact selector and positions to a new experiment spec and preflight it on known examples.
+
+## E-RBB-018 — six-index consolidated first-occurrence and Reverse-Turing matrix
+Primary workflow: https://github.com/mardll/gsmg-research-hub/actions/runs/52204937801
+Source commit: 5d3f32effb8539188cbf8b1a6819b36c8838bc75
+
+A source-format audit caught that the initial Reverse-Turing-only probe had checked index 0, while the maintained RBB puzzle specification says to test BIP44 external indices 0 through 5. That narrow probe was expanded to all six indices; the same run also consolidates the clue-derived first-occurrence probes.
+
+The workflow tested 332 candidate text serializations, each under LF-LF and/or CRLF-CRLF as declared by the family, and independently recomputed 1,992 BIP44 addresses:
+- Reverse-Turing Stage-One edge-flip selectors: six selectors (including the two explicit adoption paragraphs ¶81/¶83), two joins, six indices = 72 address derivations.
+- Whole-scope first-occurrence identity rule: 40 hypotheses = 480.
+- Independent per-paragraph first-occurrence rule: 40 hypotheses = 480.
+- First/last-sentence first-occurrence rule: 80 hypotheses = 960.
+
+Identities: HALFINNEY, THOMAS, SATOSHI, HAROLDTHOMASFINNEY; duplicate-letter multiplicity is preserved. The known Block 2/YANG, Block 29/AOI, Stage One, and both source MD5 preflights passed. The main oracle and independent cryptography/OpenSSL oracle agreed on all 1,992 addresses: address_mismatches=0, target_hits=0.
+
+This supersedes the earlier Reverse-Turing-only index-0 result for the six selectors included above. It does not close untested historical July 2019 source bytes, other target strings, interior-word scopes not described in these tests, non-contiguous selectors, or extra input fields. Do not repeat the four identities at the tested whole-chapter, Satoshi Code, FFWW, non-THOASIM, paragraph, first-sentence or last-sentence scopes.
+
+## Strategic decision E-RBB-019
+The next best experiment is no longer another simple capitalization interpretation. The remaining textual clue says to identify the “relevant paragraphs” and read their ends. The next analysis should inspect paragraph-ending *words* and last-four-word units in the Satoshi Code region, while preserving the direct source instruction and separating:
+1. which paragraphs are selected;
+2. which ending unit is read (last alphabetic character, last word, last four words, final sentence);
+3. whether the output is a case transform or a candidate solution string.
+Only a small candidate set should proceed to the wallet oracle after it has been explicitly predicted.
