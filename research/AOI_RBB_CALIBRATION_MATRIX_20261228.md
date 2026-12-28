@@ -55,3 +55,19 @@ Therefore, treating the whole system as a universal "flip first and last letter 
 The highest-value missing information is still the full Block 2 rule. The archived winner u/puzzleponky claimed both Block 2 and Stage One and Aoi said they alone knew the "tricky bits". Public records do not contain the solution. A targeted human request for the selection and position rule is more likely to close the gap than another broad RBB sweep.
 
 No outreach has been made on the user's behalf.
+
+## First-occurrence identity rule — newly verified
+
+The first-run examples show a second operation beyond the Stage-One paragraph-edge rule:
+
+- Block 2: in the question sentence, uppercasing the first occurrence of each character in YANG produces selected letters AGYN in text order. The A in "A similar" is already uppercase; the first G, Y, and N are in "message", "you", and "on".
+- Block 29: the clue selects sentence 2, "A pleasant female voice." Uppercase the first occurrence of each letter in AOI: the A is already uppercase and the O/I in "voice" become vOIce.
+
+This is strong support for a clue-selected scope plus first-occurrence-per-target-character operation. It does not tell us which scope applies in RBB.
+
+A multiplicity-corrected RBB probe used HALFINNEY, THOMAS, SATOSHI, and HAROLDTHOMASFINNEY, across:
+- whole chapter (¶1–273);
+- Satoshi Code section (¶175–246);
+- each authored FFWW quartet (¶5–8, ¶93–96, ¶168–171).
+
+Each was tested with first-occurrence uppercasing alone and combined with the three authored FFWW/STNM edge flips, two joins, indices 0–5. Result: 40 selector hypotheses, 480 new derivations, no hits. The independent verifier checked 492 total derivations including the earlier Reverse-Turing probe, with zero mismatches and zero target hits. See E-RBB-015 in research/experiments.jsonl.
