@@ -46,3 +46,17 @@ Then derive the smallest selector rule that explains the Stage One example and t
 
 ## Status
 No RBB solution found. No new RBB hash sweep was launched in this turn.
+ 
+## Additional clue-grammar result (E-RBB-005)
+The Satoshi Code instructions in paragraphs 228-246 explicitly explain the Stage One extraction: paragraph initials ITASM are the recognized signs; four FFWW exceptions are selected; their final letters yield STNM; the continuation names the relevant paragraph ends. The chapter repeats FFWW/STNM in three authored groups (¶5-8, ¶93-96, ¶168-171), so this motif is not a unique Stage Two selector. The three groups' first/last four words differ; no one group is selected without an additional textual rule. See AOI_RBB_E005_CLUE_GRAMMAR_20261228.md.
+
+## Additional audit result (E-RBB-006)
+The independent K3 combination rank audit was executed with Python 3 and passed for N=3..10 against itertools.combinations. C(544,3)=26,683,744 and the 20 intervals are disjoint and exhaustive. This independently validates the combination-index partition mathematics; the full cryptographic sweep result is separately supported by the 20 completed workflow logs.
+
+## Corrected next decision: E-RBB-007
+Do not run another capitalization brute-force sweep yet. Investigate the historical 2019 input and derive a selector from direct chapter instructions. Keep three questions separate:
+1. Which paragraphs/words are selected as signs?
+2. Which case positions are changed (paragraph start, paragraph end, sentence end, or interior word)?
+3. What exact byte string is fed into MD5, including the July 30 removed twist and any still-required format field?
+
+For the next test, create a complete feature census for paragraphs 175-246: section, exact paragraph text/hash, first/last four words, initial/final alphabetic positions, sentence boundaries, quote/reprint flag, and whether the paragraph itself contains an explicit extraction instruction. Use it to compare hypotheses; do not run a wallet derivation until one model predicts a unique, reviewable set.
