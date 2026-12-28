@@ -320,3 +320,12 @@ The external `WORDPLAY_RULES_CATALOG.md` §5.1-5.3 documents the demo's sentence
 
 ## Strategic decision after E-RBB-023 to E-RBB-025
 The direct character readings of I/M and the direct sentence-level Block-2 transfer are both bounded negatives. The Fibonacci hint is first-run material and must be quarantined. The next high-value work is historical source forensics (especially July 23-30 2019) and judgment-led sign-set derivation from the exact Satoshi Code instructions. Do not expand arbitrary capitalization or import first-run Block77 clue formats.
+
+## E-RBB-026 — Common Crawl historical-source index audit (inconclusive)
+The CC-MAIN-2019-30 crawl window is 2019-07-15 through 2019-07-24, which could include the Wattpad page after its listed modification date (2019-07-23T23:12:04Z) and before the July 30 re-funding. Two GitHub Actions audits were run:
+- Run 52232110475: exact `www.wattpad.com/720888559-second`, `https://www...`, wildcard host, and public storytext API lookups returned HTTP 504; the no-www URL returned 404 No Captures found.
+- Run 52232551747: exact HTTPS returned 504, HTTP returned 502, and alternate `/story/720888559-second` returned 404 No Captures found.
+
+No WARC capture was fetched. This is **not** a negative archive result: the canonical URL lookups failed at the index service. The current conclusion remains INDETERMINATE. Do not close the historical-source lead. A future attempt should use an alternate CC index route or a later crawl, rather than interpreting 504 as no capture.
+
+Current public archive statement still says no public July 2019 copy has been produced; the old April browser save mentioned by @bulleteyedk has not received a public response as of the 2026-12-11 issue activity.
