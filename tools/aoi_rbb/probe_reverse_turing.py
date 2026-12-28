@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Small hypothesis matrix for the RBB Reverse Turing Test clue.
 
-# Workflow runs per-paragraph and first/last-sentence scope probes.
+# Workflow runs per-paragraph, sentence, and final-word scope probes.
 # Oracle files are pinned in the repository by Git blob object ID.
 
 Independent address recomputation, first-occurrence probes (duplicate-letter multiplicity; paragraph scopes and independent per-paragraph mode), and the THISTWO permutation-null audit are run by companion workflow steps.
