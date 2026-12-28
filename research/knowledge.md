@@ -303,3 +303,20 @@ A secondary research note cited the 2o2o burn-address string as a Block 16 examp
 
 ### Next strategic decision
 Do not broaden this into arbitrary THOMAS or ppM case search. The five declared combinations are now closed. The highest-value remaining path is historical-source recovery for the July 23–30 2019 chapter and a direct comparison against the April 2019 archived first part; separately, inspect deliberate rewrite pairs around paragraphs 15–19 only if a precise operation can be derived from the text.
+
+## E-RBB-023 — explicit M/I nonce-position probe
+Paragraphs 189-190 do more than speak abstractly about nonces: they point to a specific M inside Nakamoto, the two following letters reversed to form TOM, and an I in Finney or the final II. A dedicated probe targeted these exact offsets:
+- ¶189 M in Nakamoto at offset 69; following `ot` at offsets 70-71;
+- ¶183 I in Finney at offset 31 and II at 96-97;
+- ¶190 I in Finney at offset 83 and II at 121-122.
+
+Six exact capitalization variants were tested (M only; M+I; MOT; MOT+I at either Finney location) across the four internal-break renderings and both LF-LF/CRLF-CRLF joins. All eight base digest gates and the Stage-One vector passed. Workflow https://github.com/mardll/gsmg-research-hub/actions/runs/52231430887 completed successfully: 48 candidate derivations, no hit. The separate OpenSSL/cryptography verifier recomputed all 48 addresses with zero mismatches and zero target hits. This closes direct uppercase-at-these-positions variants, not the semantic nonce/selector clue itself.
+
+## E-RBB-024 — Fibonacci lead is from the first run, not RBB
+The sentence about Fibonacci appears in `prior/wparts/720895205.txt`, which the external dossier identifies as the first-round log. It is under first-run Block 73 and says Fibonacci numbers also occur in that round's final Block 77. This must not be transplanted into the July Quizchain2 Real Big Block. The May first-run Block77 and the July second-round RBB are different puzzles. Fibonacci is quarantined as cross-round contamination absent a direct bridge.
+
+## E-RBB-025 — direct Block-2 sentence-edge transfer already reported negative
+The external `WORDPLAY_RULES_CATALOG.md` §5.1-5.3 documents the demo's sentence-level rule and reports applying sentence-initial sign selectors (including ITASM and nine other name/sign sets, plus complements) with first-down+last-up, first-down-only and last-up-only modes over both joins: 120 variants, no hits. The catalog also reports no four-consecutive-sentence FFWW/WFFW initial window. This is external negative evidence, not an independently rerun script in this branch; avoid repeating the exact family unless the source buffer or sentence splitting differs.
+
+## Strategic decision after E-RBB-023 to E-RBB-025
+The direct character readings of I/M and the direct sentence-level Block-2 transfer are both bounded negatives. The Fibonacci hint is first-run material and must be quarantined. The next high-value work is historical source forensics (especially July 23-30 2019) and judgment-led sign-set derivation from the exact Satoshi Code instructions. Do not expand arbitrary capitalization or import first-run Block77 clue formats.
