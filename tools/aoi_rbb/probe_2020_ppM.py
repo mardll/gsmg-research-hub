@@ -148,7 +148,7 @@ def main() -> int:
                 "last": {"char": p73[paragraph_last], "offset_in_paragraph": paragraph_last}
             },
             "ordered_THOMAS_embedding": {
-                letter_positions: name_positions[letter]
+                letter: name_positions[letter]
                 for letter in name_positions
             },
             "word_sites": {
