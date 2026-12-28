@@ -114,3 +114,26 @@ These two outcomes occur inside the first four-paragraph unit ¶80-83. The secon
 
 ## Calibration correction
 The heading “3. Reverse Turing Test” is also the exact verified solution string for sibling Quizchain2 Block 75 in floflo777/open-crypto-puzzles/analysis/calibration.md (commit blob 82f36425fd897027b3ff7db2172d07ea1fa896ee). The section title can be a reused solved-block answer. Do not use it as independent evidence of an RBB cipher. The THISTWO initials pattern and the nearby sentence remain the stronger RBB-native observations.
+ 
+## E-RBB-011 — direct two-outcome selector probe
+The semantic reading of "two ways to make sure of adoption" maps to paragraph 81 (voluntary adoption) and paragraph 83 (forced adoption). A direct probe selected those two paragraphs and applied the Stage-One operation (first alpha lower, last alpha upper), under CRLFCRLF and LF-LF at index 0. Run https://github.com/mardll/gsmg-research-hub/actions/runs/52202334741 completed successfully; both source-base MD5 gates and the Stage-One calibration passed. Results:
+- CRLFCRLF: MD5 267a99810e8f4bddf0eafe5c2780fee8 -> 13jHbijq6TYmpevV1hsqpcmqzoseppMwER.
+- LF-LF: MD5 dcffc2fb213e86ba18d4f6decbf63998 -> 16rwGiEPW93e3zWwowDiz5kyFqjFP5BnGL.
+- Independent BIP39/BIP32/OpenSSL verifier recomputed both addresses, 0 mismatches; neither target matched.
+This closes only the direct two-paragraph / Stage-One-edge-rule reading, not the semantic clue or other sentence-based operations.
+
+## Source-provenance correction (E-RBB-012)
+The historical-byte question needs a narrower description. The Wattpad part was last modified at 2019-07-23T23:12:04Z, seven days before the current escrow funding. Current paragraph IDs validate 272/273 stored paragraph bodies; the single exception is a duplicate "What?" ID explained by Wattpad's duplicate-ID salt. The 273 stored paragraphs joined with LF-LF are 45,450 bytes; a terminal LF gives the API's reported length 45,451. A browser copy-paste reconstruction is 45,433 bytes after dropping 17 trailing spaces while retaining six NBSPs. The public research dossier reports no 2019 capture of the chapter in Wayback, archive.today, or Common Crawl after its stated searches. Therefore a wholly different July 30 chapter draft is not the leading hypothesis: the stored text body is likely the same as at funding. What remains open is the exact copied/rendered byte stream, whitespace handling and the still-unidentified transformation twist. The public dossier already reports targeted negative tests for 12,848 reader-copy serializations, 3,030 Common-Crawl/userstyle serializations, 1,469,908 contiguous spans and other families; do not repeat these.
+
+## Highest-value next lead: the Block 2 / Stage One solver
+The archived 2019 Block 2 and Stage One threads identify u/puzzleponky as the winner of both. Aoi explicitly congratulated them and said they alone knew the full "tricky bits"; they did not publish the solution. The solver's Block 2 question to Aoi also confirms they requested the base MD5 because their non-Windows copy produced LF line breaks, and Aoi supplied prefix 7759227. This makes the solver the best human source for the missing Block 2 marking rule and likely the fastest route to the RBB method. No outreach has been made on the user's behalf.
+
+## Cross-block marking evidence
+Three separate known examples now need to be modelled without forcing them into one paragraph-edge rule:
+- Stage One: four F/F/W/W exception paragraphs; first alpha lower, paragraph-final alpha upper; exact escrow match.
+- Grycoin Block 2: the author illustrates an I -> i at paragraph start and the first-sentence end "himself" -> "himselF"; full selection remains unpublished.
+- Quizchain Block 29: exact published answer changes "voice" to "vOIce" in the second sentence, two interior letters, and calls it the same method as Block 2.
+The method therefore includes clue-driven interior/sentence-position case changes, not just paragraph first/final letters.
+
+## Strategic decision E-RBB-013
+Stop generic RBB hash expansion. The next meaningful unit of work is to reconstruct the selector grammar from Stage One, Block 2, Block 29 and the RBB Satoshi Code passage. The best external evidence is still with u/puzzleponky. Within public evidence, inspect the exact "Satoshi Code" rule and the three unbroken authored FFWW groups versus the interrupted Finney quotation. Any new hash experiment must specify a selector and boundary type first; no more broad case-toggle sweeps.
