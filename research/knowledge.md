@@ -218,3 +218,21 @@ Run https://github.com/mardll/gsmg-research-hub/actions/runs/52205298277 complet
 Scopes: whole chapter (273), Satoshi Code (72), non-THOASIM initials (93), F/W initials (41), three authored FFWW quartets (12), embedded Finney F/F/W/W paragraphs (4). Identities: HALFINNEY, THOMAS, SATOSHI, HAROLDTHOMASFINNEY. Two modes: tail-window first-occurrence only and same plus Stage-One first/last paragraph-edge flips. Both joins and indices 0-5.
 Coverage: 96 hypotheses, 1,152 new derivations. The final independent verifier rechecked all result files, 3,144 addresses total: 0 mismatches, 0 target hits. Block2 tail-window partial-marking, Block29 exact AOI, Stage One vector and base MD5 gates passed.
 This rejects only these explicit final-word/final-four-word scopes and target strings; it does not test every internal position in a final sentence or a selector not listed above.
+
+## E-RBB-019 — section-boundary TENS / YINK / STNM sets
+Workflow https://github.com/mardll/gsmg-research-hub/actions/runs/52205842537 succeeded.
+The four lettered Satoshi Code sub-sections have:
+- heading paragraph endings ¶176/182/209/215 = YINK;
+- final paragraph endings ¶181/208/214/220 = TENS;
+- embedded Hal Finney exception endings ¶231/232/233/235 = STNM.
+
+Seven selector sets were tested (the three base sets, two TENS/YINK + Finney combinations, and two combinations including ¶236), using upper-final-only, Stage-One first-lower/final-upper, and lower-initial-only. Both LF-LF and CRLF-CRLF; BIP44 indices 0-5. Result: 42 candidate text serializations, 252 address derivations, zero hits. The overall independent verifier audited 3,396 addresses including all prior Reverse-Turing, identity, per-paragraph, per-sentence and tail-word families; 0 address mismatches, 0 escrow hits.
+Interpretation: the endings are a real, text-defined pattern, but the three tested capitalization operations do not make the target. See E-RBB-019 record in experiments.jsonl.
+
+## E-RBB-020 — priority follow-up: exact eight non-THOASIM paragraphs
+Inside the Satoshi Code section ¶175-246, the exact eight paragraphs whose first alphabetic character is outside THOASIM are:
+¶182, ¶209, ¶215, ¶231, ¶232, ¶233, ¶235, ¶236.
+Their initials: BCDFFWWW.
+Their final letters: INKSTNMH.
+Those eight letters are an exact anagram of THINKSMN (not proof of intended interpretation). This set is grounded by the chapter's own sign-letter discussion and includes ¶236, which explicitly instructs the reader to look at the last letter of each relevant paragraph. The set without the final instruction paragraph is the 7-paragraph subset ending INKSTNM.
+Next run uses these exact 8 and 7 paragraph sets only with the three existing edge operations and the six official BIP44 indices. No wordlist search. If negative, retain it as a rejected selector, but keep the anomaly as a clue-analysis lead; do not automatically generalize to every THOASIM complement in the entire chapter.
