@@ -329,3 +329,11 @@ The CC-MAIN-2019-30 crawl window is 2019-07-15 through 2019-07-24, which could i
 No WARC capture was fetched. This is **not** a negative archive result: the canonical URL lookups failed at the index service. The current conclusion remains INDETERMINATE. Do not close the historical-source lead. A future attempt should use an alternate CC index route or a later crawl, rather than interpreting 504 as no capture.
 
 Current public archive statement still says no public July 2019 copy has been produced; the old April browser save mentioned by @bulleteyedk has not received a public response as of the 2026-12-11 issue activity.
+
+
+## E-RBB-027 — audit of the Satoshi Code 4+4 / Block-44 interpretation (2026-12-28)
+The chapter's Satoshi Code section explicitly says to take the first four and last four words of the paragraph hinting at the solution, then displays two four-word phrases: “Today, Satoshi's real identity” and “I recognize the signs.” Its own gloss combines the first words into “Today, I” and the next three words into “Satoshi's real identity, recognize the signs.” This is direct primary-text evidence for a 4+4 reading instruction.
+
+A separate community note on issue #39 proposes a larger “44-structure”: two sets of four with ciphertext/plaintext roles and the full Quizchain2 Block-44 private key as a link. The public Block-44 record identifies the solution as “good solution” and its WIF as `KzGXbUuHWqjgz2fo22ti5dy35Lz126UdXeurijEf7WDWGLqXAeif`. However, the chapter does not explicitly assign ciphertext/plaintext roles or say to use Block-44 WIF as a cipher key. The external RBB ledger reports Block-44 WIF suffix tests as negative (index 43/0/1, forward/reverse, multiple separators); a later comment lists its “44-lattice” among closed families but gives no reproducible specification. These are external reports, not independently reproduced here.
+
+Conclusion: the 4+4 extraction is a verified clue; the cipher/WIF extension is underdefined and quarantined. No hash candidates were generated, because there is no deterministic mapping from the eight words and WIF to a text transform. Resume this lead only when the exact two ciphertext/two plaintext items per set and their mapping can be grounded in primary material. Do not run arbitrary WIF/cipher permutations.
