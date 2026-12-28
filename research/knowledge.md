@@ -236,3 +236,26 @@ Their initials: BCDFFWWW.
 Their final letters: INKSTNMH.
 Those eight letters are an exact anagram of THINKSMN (not proof of intended interpretation). This set is grounded by the chapter's own sign-letter discussion and includes ¶236, which explicitly instructs the reader to look at the last letter of each relevant paragraph. The set without the final instruction paragraph is the 7-paragraph subset ending INKSTNM.
 Next run uses these exact 8 and 7 paragraph sets only with the three existing edge operations and the six official BIP44 indices. No wordlist search. If negative, retain it as a rejected selector, but keep the anomaly as a clue-analysis lead; do not automatically generalize to every THOASIM complement in the entire chapter.
+
+## E-RBB-020 — exact eight non-THOASIM exceptions / THINKSMN anagram
+Within the Satoshi Code section ¶175-246, the eight paragraphs whose first alphabetic letters are outside THOASIM are ¶182, ¶209, ¶215, ¶231, ¶232, ¶233, ¶235 and ¶236.
+- Initials: BCDFFWWW.
+- Paragraph-final letters: INKSTNMH.
+- Those eight letters are an exact anagram of THINKSMN.
+- Excluding ¶236 (the paragraph that explicitly instructs the reader to inspect paragraph endings) leaves seven paragraphs with final letters INKSTNM.
+
+The workflow https://github.com/mardll/gsmg-research-hub/actions/runs/52206147659 tested both the exact eight-paragraph set and the seven-paragraph subset without ¶236 under:
+1. upper-final-only;
+2. Stage-One first-letter-lower/final-letter-upper;
+3. lower-initial-only;
+both CRLFCRLF and LF-LF joins, BIP44 indices 0-5.
+
+Result: 12 candidate text serializations, 72 derivations; independent verifier total across the full ledger 3,468 derivations; address mismatches=0; target hits=0. The simple edge-case transforms are therefore rejected for these exact selectors. The anagram itself remains an open structural clue, not evidence of a cryptographic hit or a proven target identity.
+
+## Next strategy E-RBB-021 — interpret THINKSMN before another large search
+Treat THINKSMN as a clue-derived string with preserved repeated N, not merely a free anagram:
+- test it as a possible instruction phrase ("THINK S M N") against the local paragraph content, especially paragraphs discussing the Satoshi/Thomas mismatch, the M in Nakamoto and the I in Finney;
+- locate the exact occurrences/positions of M and N within the relevant final words and first/last four-word windows;
+- form one or two low-complexity predictions about which word instances or characters are marked;
+- only then build a new candidate operation and run the wallet oracle across both joins and indices 0-5.
+Do not test random anagrams or arbitrary permutations of the eight ending letters.
