@@ -196,3 +196,19 @@ The next best experiment is no longer another simple capitalization interpretati
 2. which ending unit is read (last alphabetic character, last word, last four words, final sentence);
 3. whether the output is a case transform or a candidate solution string.
 Only a small candidate set should proceed to the wallet oracle after it has been explicitly predicted.
+
+## E-RBB-018 — final-word / final-four-word probe
+Run https://github.com/mardll/gsmg-research-hub/actions/runs/52205298277 completed successfully using pinned, vendored oracle files and an independent OpenSSL verifier. It treated each selected paragraph's final word or final four words as an independent scope, then uppercased first occurrences of each target identity character, preserving multiplicity.
+Scopes: whole chapter (273), Satoshi Code (72), non-THOASIM initials (93), F/W initials (41), three authored FFWW quartets (12), embedded Finney F/F/W/W paragraphs (4). Identities: HALFINNEY, THOMAS, SATOSHI, HAROLDTHOMASFINNEY. Two modes: tail-window first-occurrence only and same plus Stage-One first/last paragraph-edge flips. Both joins and indices 0-5.
+Coverage: 96 hypotheses, 1,152 new derivations. The final independent verifier rechecked all result files, 3,144 addresses total: 0 mismatches, 0 target hits. Block2 tail-window partial-marking, Block29 exact AOI, Stage One vector and base MD5 gates passed.
+This rejects only these explicit final-word/final-four-word scopes and target strings; it does not test every internal position in a final sentence or a selector not listed above.
+
+
+## Current status after E-RBB-018
+The following calibrated first-occurrence scopes are now closed for the declared identity strings and selectors:
+- aggregate whole-scope (whole chapter, Satoshi Code, FFWW quartets);
+- independent per-paragraph;
+- first sentence and last sentence per selected paragraph;
+- final word and final four words per selected paragraph.
+The entire accumulated result set was independently checked: 3,144 address derivations, 0 mismatches, 0 target hits.
+Do not expand into generic case-flip enumeration. The next productive work must derive a different positional selector from the clue text itself, or establish the removed-twist/old-escrow input composition from primary transaction evidence.
