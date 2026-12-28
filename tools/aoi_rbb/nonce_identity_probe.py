@@ -75,7 +75,7 @@ def apply_scope(paragraphs,selected,code,scope):
             starts.append((pno,cursor))
             cursor+=len(paragraphs[pno-1])+1
         for item in local:
-            match=next((pno,start for pno,start in reversed(starts) if item["offset_0based"]>=start),None)
+            match=next(((pno,start) for pno,start in reversed(starts) if item["offset_0based"]>=start),None)
             if match:
                 pno,start=match
                 positions.append({"paragraph":pno,"offset_0based":item["offset_0based"]-start,"letter":item["letter"],"original":item["original"],"scope":scope})
