@@ -86,7 +86,7 @@ def main() -> int:
     assert address_from_md5(STAGE1_MD5) == STAGE1_ADDR
 
     total = mismatches = hits = 0
-    for hypothesis, details in data["hypotheses"].items():
+    for hypothesis, details in data["variants"].items():
         for serialization, entry in details["serializations"].items():
             total += 1
             actual = address_from_md5(entry["md5"])
@@ -103,7 +103,7 @@ def main() -> int:
         "implementation": "cryptography/OpenSSL secp256k1 + independent BIP39/BIP32/P2PKH",
         "stage1_vector": "PASS",
         "wordlist_words": len(WORDS),
-        "independent_independently_recomputed_derivations": total,
+        "independent_candidate_derivations": total,
         "address_mismatches": mismatches,
         "target_hits": hits,
         "targets": [LIVE, OLD],
