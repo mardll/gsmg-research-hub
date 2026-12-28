@@ -12,6 +12,7 @@ on:
       - "tools/aoi_rbb/section_selector_audit.py"
       - "tools/aoi_rbb/section_end_probe.py"
       - "tools/aoi_rbb/thinksmn_case_probe.py"
+      - "tools/aoi_rbb/nonce_identity_probe.py"
       - "tools/aoi_rbb/independent_verify.py"
   workflow_dispatch:
 
@@ -53,6 +54,7 @@ jobs:
           python tools/aoi_rbb/tail_word_case_probe.py
           python tools/aoi_rbb/section_end_probe.py
           python tools/aoi_rbb/thinksmn_case_probe.py
+          python tools/aoi_rbb/nonce_identity_probe.py
           python tools/aoi_rbb/independent_verify.py
           python tools/aoi_rbb/thistwo_null_audit.py
           python tools/aoi_rbb/section_selector_audit.py
@@ -69,6 +71,7 @@ jobs:
             aoi_rbb_tail_word_results.json
             aoi_rbb_section_end_results.json
             aoi_rbb_thinksmn_results.json
+            aoi_rbb_nonce_identity_results.json
             aoi_rbb_probe_candidates/
             aoi_rbb_case_code_candidates/
             aoi_rbb_per_paragraph_candidates/
@@ -76,6 +79,7 @@ jobs:
             aoi_rbb_tail_word_candidates/
             aoi_rbb_section_end_candidates/
             aoi_rbb_thinksmn_candidates/
+            aoi_rbb_nonce_identity_candidates/
             aoi_rbb_thistwo_null_audit.json
             aoi_rbb_section_selector_audit.json
           if-no-files-found: warn
