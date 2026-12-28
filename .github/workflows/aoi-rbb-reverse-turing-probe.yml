@@ -1,0 +1,49 @@
+name: Aoi RBB reverse-Turing hypothesis probe
+
+on:
+  push:
+    branches: [aoi-rbb-strategy-shift-20261228]
+    paths:
+      - "tools/aoi_rbb/probe_reverse_turing.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reverse-turing-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch immutable, audited BIP39/BIP32 oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tools/aoi_rbb
+          BASE="https://raw.githubusercontent.com/gucci-strollers-2024-baller-4life/grycoin-archive/8ee5b69c1297739a9b1c51cb9ee2021e02f6bb3b/ci"
+          curl --fail --silent --show-error --location "$BASE/btc.py" -o tools/aoi_rbb/btc.py
+          curl --fail --silent --show-error --location "$BASE/bip39_english.txt" -o tools/aoi_rbb/bip39_english.txt
+          echo "btc.py sha256:"
+          sha256sum tools/aoi_rbb/btc.py
+          echo "wordlist sha256:"
+          sha256sum tools/aoi_rbb/bip39_english.txt
+      - name: Calibrate the exact wallet oracle
+        run: |
+          python tools/aoi_rbb/btc.py
+      - name: Run the bounded Reverse-Turing hypothesis matrix
+        run: |
+          python tools/aoi_rbb/probe_reverse_turing.py
+      - name: Upload exact inputs and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aoi-rbb-reverse-turing-probe
+          path: |
+            aoi_rbb_probe_results.json
+            aoi_rbb_probe_candidates/
+          if-no-files-found: warn
+          retention-days: 30
