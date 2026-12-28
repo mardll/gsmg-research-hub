@@ -65,6 +65,11 @@ def alpha_edges(text: str) -> tuple[int, int]:
     return positions[0], positions[-1]
 
 
+def render_internal_breaks(text: str, mode: str) -> str:
+    replacement = {"none": "", "space": " ", "LF": "\\n", "CRLF": "\\r\\n"}[mode]
+    return text.replace("\\n", replacement)
+
+
 def set_lower(chars: list[str], i: int) -> None:
     chars[i] = chars[i].lower()
 
