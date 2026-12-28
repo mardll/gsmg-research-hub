@@ -85,7 +85,29 @@ def md5_body(paragraphs:list[str],sep:bytes)->str:
     return hashlib.md5(sep.join(p.encode("utf-8") for p in paragraphs)).hexdigest()
 
 
+def calibrate_known_examples():
+    # Run-1 Block 2: first occurrence of each letter in surname YANG.
+    block2="I posted A similar message to the Basecamp, but had to also come visit you all here on Reddit."
+    b2=list(block2)
+    seen=set()
+    for i,ch in enumerate(block2):
+        letter=ch.upper()
+        if letter in set("YANG") and letter not in seen:
+            b2[i]=ch.upper()
+            seen.add(letter)
+    assert "".join(b2)=="I posted A similar messaGe to the Basecamp, but had to also come visit You all here oN Reddit."
+    assert seen==set("YANG")
+
+    # Run-1 Block 29: the clue selects sentence 2; the first A/O/I encode AOI.
+    block29="A pleasant female voice."
+    b29,found=upper_first_occurrences([block29],"AOI")
+    assert b29[0]=="A pleasant female vOIce."
+    assert set(found)==set("AOI")
+    return {"block2_YANG":"PASS","block29_AOI":"PASS"}
+
+
 def main()->int:
+    known_examples=calibrate_known_examples()
     raw=CHAPTER.read_text(encoding="utf-8")
     assert "\r" not in raw
     paragraphs=raw.split("\n\n")
@@ -124,6 +146,7 @@ def main()->int:
       "scope":{"start_paragraph":START_P,"end_paragraph":END_P,"section":"2. The Satoshi Code"},
       "identity_strings":list(IDENTITIES),
       "stage1_vector":{"md5":STAGE1_MD5,"address_index_0":STAGE1_ADDR,"status":"PASS"},
+      "known_example_calibrations":known_examples,
       "base_md5":{"LFLF":BASES[b"\n\n"],"CRLFCRLF":BASES[b"\r\n\r\n"]},
       "targets":[LIVE,OLD],
       "indices":list(range(6)),
