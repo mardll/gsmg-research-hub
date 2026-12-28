@@ -101,3 +101,16 @@ This closes only five simple Stage-One edge-flip selector transfers, two paragra
 
 Next decision:
 Do not widen this to a blind selector/wordlist sweep. Investigate the actual meaning of the “two ways” sentence and whether the two 4-paragraph groups encode separate operations or two parts of one construction. Derive any next candidate only if both groups jointly predict a deterministic transform. In parallel, pursue recovery of the July 23-30 2019 source revision.
+
+## E-RBB-009 — exact permutation-null audit of THISTWO
+The complete 273-initial sequence contains THISTWO exactly once, at paragraphs 73-79. A Python audit ran in GitHub Actions run 52200901258 and passed. Under the null model that uniformly permutes the existing 273 initials while preserving their exact letter counts, the expected number of occurrences of this specified 7-symbol pattern is exactly 1719025/69082591552 (≈0.0000248836). By Markov's inequality this is also an upper bound on the chance of at least one occurrence under that null. This is only a structural diagnostic: it does not preserve section/semantic correlations and has no correction for post-hoc searching across many patterns.
+The local context is stronger than the statistic alone: paragraph 77 explicitly says “There are two ways to make sure of adoption.” The exact structural observation is therefore worth retaining as likely signposting, but it is not an extraction algorithm.
+
+## E-RBB-010 — what the “two ways” actually are
+The two outcomes are explicitly:
+- ¶81: humanity passes the reverse Turing test and voluntarily adopts the fix;
+- ¶83: humanity fails, so Aoi imposes adoption (with a “startover” option).
+These two outcomes occur inside the first four-paragraph unit ¶80-83. The second unit ¶84-87 explains why humanity receives a last chance and then shifts to the publication click. Thus the story does not support a simple one-unit-per-outcome mapping. The next investigation should focus on whether the two outcome statements or their sentence boundaries mark selected text, not on treating both 4-paragraph groups as two ciphertext/plaintext sets.
+
+## Calibration correction
+The heading “3. Reverse Turing Test” is also the exact verified solution string for sibling Quizchain2 Block 75 in floflo777/open-crypto-puzzles/analysis/calibration.md (commit blob 82f36425fd897027b3ff7db2172d07ea1fa896ee). The section title can be a reused solved-block answer. Do not use it as independent evidence of an RBB cipher. The THISTWO initials pattern and the nearby sentence remain the stronger RBB-native observations.
