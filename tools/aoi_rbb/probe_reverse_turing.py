@@ -81,6 +81,8 @@ def main() -> int:
         # Test each of the two four-paragraph units independently.
         "H4_first_four_only": [80, 81, 82, 83],
         "H5_second_four_only": [84, 85, 86, 87],
+        # The two explicit adoption outcomes: voluntary adoption in ¶81 and forced adoption in ¶83.
+        "H6_two_outcome_statements": [81, 83],
     }
 
     result = {
