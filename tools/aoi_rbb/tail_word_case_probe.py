@@ -103,12 +103,14 @@ def main()->int:
     # Known-example calibration for the shared first-occurrence transform.
     b2="I posted A similar message to the Basecamp, but had to also come visit you all here on Reddit."
     b2p,_,_=per_paragraph_tail_first([b2],[1],"YANG","last_four_words")
-    # The tail-only operation is not expected to reproduce the full-sentence
-    # known answer; verify that the selector correctly identifies the tail.
-    assert b2p[0].endswith("you all here on Reddit.")
+    # The final four tokens are "all here on Reddit"; only A and N occur
+    # within this restricted tail window, so the expected partial marking is
+    # All / oN. This checks the window selector without pretending it is the
+    # complete Block-2 answer.
+    assert b2p[0].endswith("you All here oN Reddit.")
     b29="A pleasant female voice."
     b29p,_,_=per_paragraph_tail_first([b29],[1],"AOI","last_four_words")
-    assert b29p[0].endswith("A pleasant female voice.")
+    assert b29p[0]=="A pleasant female vOIce."
 
     raw=CHAPTER.read_text(encoding="utf-8")
     assert "\r" not in raw
