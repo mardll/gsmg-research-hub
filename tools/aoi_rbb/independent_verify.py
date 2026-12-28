@@ -130,8 +130,14 @@ def main() -> int:
     assert len(WORDS) == 2048, len(WORDS)
     assert address_from_md5(STAGE1_MD5, 0) == STAGE1_ADDRESS
 
-    files = [ROOT / "aoi_rbb_probe_results.json"]
-    assert files[0].is_file(), f"Required primary probe output missing: {files[0]}"
+    files = [
+        ROOT / "aoi_rbb_probe_results.json",
+        ROOT / "aoi_rbb_case_code_results.json",
+        ROOT / "aoi_rbb_per_paragraph_results.json",
+        ROOT / "aoi_rbb_per_sentence_results.json",
+    ]
+    missing = [str(path) for path in files if not path.is_file()]
+    assert not missing, f"Required candidate result files missing: {missing}"
     total = 0
     mismatches = []
     hits = []
