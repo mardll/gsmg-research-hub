@@ -143,3 +143,22 @@ The current text has three contiguous authored FFWW quartets with paragraph-fina
 
 ## Corrected experiment priorities
 The source-body history is now lower priority than the selection/position grammar. The most valuable missing information is the unpublished Block 2 method held by u/puzzleponky. The cross-block examples show paragraph-edge, sentence-edge and interior-word changes, so do not assume a universal first/last paragraph rule. The next local task is a selector-grammar table and its predictions, not another generic hash expansion.
+
+## E-RBB-014 — first-occurrence identity rule confirmed on Block 2 and Block 29
+Aoi's first-run Block 2 solution for family name YANG can be reconstructed by uppercasing the first occurrence of each letter in the question sentence: A is already uppercase in "A similar"; G is the first G in "message"; Y is the first Y in "you"; N is the first N in "on". The selected letters in text order are AGYN, an anagram of YANG.
+Block 29 selects the second sentence, "A pleasant female voice." and the first occurrences of A/O/I produce "A pleasant female vOIce." This exactly matches the published answer. The examples establish the rule only when the text scope and identity string are supplied by the clue; they do not establish that a whole chapter is always one scope.
+
+## E-RBB-015 — multiplicity-corrected RBB first-occurrence probe
+The candidate script explicitly preserves repeated letters (HALFINNEY has two N; SATOSHI has two S). Four clue-derived identities were tested: HALFINNEY, THOMAS, SATOSHI and HAROLDTHOMASFINNEY. Five scopes were tested: the whole 273-paragraph chapter, the Satoshi Code section ¶175-246, and each FFWW quartet ¶5-8, ¶93-96, ¶168-171. For each scope and identity, candidates used first-occurrence uppercasing alone and that operation plus the three FFWW/STNM edge transforms. Both CRLFCRLF and LF-LF paragraph joins and external BIP44 indices 0-5 were tested.
+- 40 selector hypotheses.
+- 480 derivations in this family.
+- Independent cryptographic verifier rechecked these plus the 12 earlier Reverse-Turing candidates: 492 total.
+- Block 2 YANG and Block 29 AOI calibration fixtures pass.
+- Stage One vector and both base digest gates pass.
+- 0 address mismatches; 0 target hits.
+Workflow: https://github.com/mardll/gsmg-research-hub/actions/runs/52203412678.
+
+This rejects the direct first-occurrence identity transfer for the declared names/scopes. It does not reject per-paragraph or per-sentence subscopes selected by a separate textual clue, nor other target strings not named here. The preliminary run that deduplicated target letters is superseded; only the multiplicity-corrected run above is evidence.
+
+## Current strategic decision
+The case method is now better understood, but the crucial unresolved variable is the scope selector. Block 2 used one question sentence and Block 29 used sentence 2. RBB's own explanation says "the ends of the relevant paragraphs", suggesting multiple explicitly selected paragraph scopes. Next work should identify exactly which RBB paragraphs are "relevant" and whether each paragraph or sentence is a separate scope. Do not repeat whole-chapter, Satoshi-Code-section, or FFWW-quartet first-occurrence probes for the same four identities.
