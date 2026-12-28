@@ -66,10 +66,8 @@ def alpha_edges(text: str) -> tuple[int, int]:
 
 
 def render_internal_breaks(text: str, mode: str) -> str:
-    replacement = {"none": "", "space": " ", "LF": "\\n", "CRLF": "\\r\\n"}[mode]
-    return text.replace("\\n", replacement)
-
-
+    replacement = {"none": "", "space": " ", "LF": "\n", "CRLF": "\r\n"}[mode]
+    return text.replace("\n", replacement)
 def set_lower(chars: list[str], i: int) -> None:
     chars[i] = chars[i].lower()
 
@@ -172,23 +170,16 @@ def main() -> int:
         "hits": []
     }
 
-    # Validate every one of the eight exact base renderings before altering case.
+    # Validate all eight exact base renderings. Internal <br> breaks occur
+    # in ten paragraphs, so the selected paragraph is not the only one rendered.
+    assert sum(p.count("\n") for p in paragraphs) == 10
     for br_mode in ("none", "space", "LF", "CRLF"):
         for join_mode, outer in (("LF", b"\n\n"), ("CRLF", b"\r\n\r\n")):
-            body_paras = list(paragraphs)
-            if br_mode == "none":
-                body_paras[72] = "".join(lines)
-            elif br_mode == "space":
-                body_paras[72] = " ".join(lines)
-            elif br_mode == "LF":
-                body_paras[72] = "\n".join(lines)
-            else:
-                body_paras[72] = "\r\n".join(lines)
+            body_paras = [render_internal_breaks(p, br_mode) for p in paragraphs]
             got = md5(outer.join(p.encode("utf-8") for p in body_paras))
             expected = BASE_MD5[(br_mode, join_mode)]
             assert got == expected, (br_mode, join_mode, got, expected)
             base_hashes[f"{br_mode}/{join_mode}"] = got
-
     assert btc.addr_from_md5hex(STAGE1_MD5) == STAGE1_ADDRESS
 
     for mode_name, ops in modes.items():
@@ -209,15 +200,10 @@ def main() -> int:
                 if "lines" in ops:
                     p_text = stage1_line_transport(p_text)
 
-                if br_mode == "none":
-                    p_text = p_text.replace("\n", "")
-                elif br_mode == "space":
-                    p_text = p_text.replace("\n", " ")
-                elif br_mode == "CRLF":
-                    p_text = p_text.replace("\n", "\r\n")
-                # LF mode keeps the normalized single LF.
                 body_paras[72] = p_text
-                body = outer.join(p.encode("utf-8") for p in body_paras)
+                # Apply the same internal-break rendering to all ten <br> sites.
+                rendered_paras = [render_internal_breaks(p, br_mode) for p in body_paras]
+                body = outer.join(p.encode("utf-8") for p in rendered_paras)
                 digest = md5(body)
                 address = btc.addr_from_md5hex(digest)
                 hit = address in (LIVE, OLD)
