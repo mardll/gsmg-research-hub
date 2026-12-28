@@ -259,3 +259,14 @@ Treat THINKSMN as a clue-derived string with preserved repeated N, not merely a 
 - form one or two low-complexity predictions about which word instances or characters are marked;
 - only then build a new candidate operation and run the wallet oracle across both joins and indices 0-5.
 Do not test random anagrams or arbitrary permutations of the eight ending letters.
+
+## E-RBB-021 — THINKSMN first-occurrence code probe
+Workflow https://github.com/mardll/gsmg-research-hub/actions/runs/52206716552 completed successfully.
+The exact anagram THINKSMN (preserving the repeated N) was used as a candidate identity code on two clue-derived paragraph selectors:
+- exact eight non-THOASIM exceptions ¶182,209,215,231,232,233,235,236;
+- seven-paragraph subset without the instruction paragraph ¶236.
+
+Three independent text scopes were tested: the selected paragraphs as one ordered scope, each selected paragraph independently, and each selected paragraph's last four words. Two modes were tested: first-occurrence uppercasing, and the same operation plus Stage-One paragraph-edge flips. Both joins and indices 0-5 were tested.
+Result: 12 candidate hypotheses, 24 text serializations, 144 address derivations, no hit. The full independent cryptographic verifier checked 3,612 addresses across all current families, with 0 mismatches and 0 escrow hits. Block2/YANG, Block29/AOI, Stage-One and base digest gates passed.
+
+This rejects THINKSMN as a direct first-occurrence capitalization code for those scopes. It does not prove the anagram is meaningless. Do not permute it or generate random anagrams; the next task is to understand the roles of M and N from the adjacent explicit text, then predict a new selector or operation from a phrase actually in the chapter.
