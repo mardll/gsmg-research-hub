@@ -60,3 +60,13 @@ Do not run another capitalization brute-force sweep yet. Investigate the histori
 3. What exact byte string is fed into MD5, including the July 30 removed twist and any still-required format field?
 
 For the next test, create a complete feature census for paragraphs 175-246: section, exact paragraph text/hash, first/last four words, initial/final alphabetic positions, sentence boundaries, quote/reprint flag, and whether the paragraph itself contains an explicit extraction instruction. Use it to compare hypotheses; do not run a wallet derivation until one model predicts a unique, reviewable set.
+ 
+## New RBB-native structural lead (E-RBB-007)
+Paragraph initials 73-87 in the Reverse Turing Test section are exactly THISTWOIVWTSITB. The first seven form THIS (¶73-76) + TWO (¶77-79); the next eight form two consecutive four-paragraph groups: IVWT (¶80-83) and SITB (¶84-87). THISTWO appears once in the full 273-paragraph initial sequence (using a placeholder for the one non-alphabetic paragraph). This is a strong structural observation, but its cryptanalytic meaning is open. The eight paragraphs are not yet proven to be ciphertext/plaintext items, and this must not be conflated with the separate May first-run Block77/Block44 WIF mechanism. The 89-row feature census is stored in AOI_RBB_CLUE_CENSUS_20261228.jsonl; its sentence-boundary feature is heuristic and must be checked against raw punctuation before it is used as a selector.
+
+## Updated next experiment: E-RBB-008 — test the two groups, not a brute-force expansion
+1. Compare the semantics, sentence boundaries, first/last four words, and paragraph tails of ¶80-83 against ¶84-87.
+2. Determine whether “two ways to make sure of adoption” in ¶77 maps exactly to those two four-paragraph groups.
+3. Test only interpretations that make predictions about the contents/order of both groups (e.g., one is the test path and the other the fallback path); reject any model that only explains one group.
+4. Do not append Block44 WIF, a TOMI word, or a double-pipeline step unless this RBB section provides a direct bridge.
+5. Only after a deterministic rule is selected, derive a tiny candidate set and compare exact full-pipeline target outputs.
