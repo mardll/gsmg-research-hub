@@ -34,6 +34,8 @@ jobs:
           test "$(git hash-object tools/aoi_rbb/btc.py)" = "257a4abc136a5ed121531fe9e35f866214966750"
           test "$(git hash-object tools/aoi_rbb/bip39_english.txt)" = "942040ed50f7205cafc465496229128ba4f78e75"
           echo "Immutable oracle and wordlist hashes verified."
+      - name: Compile probe and verifier
+        run: python -m py_compile tools/aoi_rbb/probe_2020_ppM.py tools/aoi_rbb/independent_verify_2020_ppM.py
       - name: Calibrate index-0 derivation
         run: python tools/aoi_rbb/btc.py
       - name: Run bounded 2020/ppM candidate matrix
