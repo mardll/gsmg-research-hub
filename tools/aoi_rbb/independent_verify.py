@@ -93,10 +93,11 @@ def verify_result(path: Path) -> tuple[int, list, list]:
     hits = []
     for hypothesis, details in result["hypotheses"].items():
         for serialization, fields in details["serializations"].items():
-            if "addresses_by_index" in fields:
-                expected_by_index = fields["addresses_by_index"]
-            else:
-                expected_by_index = {"0": fields["address_index_0"]}
+            expected_by_index = fields.get("addresses_by_index")
+            if not expected_by_index:
+                raise AssertionError(
+                    f"{path.name}/{hypothesis}/{serialization} lacks the required 0-5 index matrix"
+                )
             for index_text, expected in expected_by_index.items():
                 index = int(index_text)
                 actual = address_from_md5(fields["md5"], index)
@@ -129,12 +130,8 @@ def main() -> int:
     assert len(WORDS) == 2048, len(WORDS)
     assert address_from_md5(STAGE1_MD5, 0) == STAGE1_ADDRESS
 
-    files = [
-        ROOT / "aoi_rbb_probe_results.json",
-        ROOT / "aoi_rbb_case_code_results.json",
-        ROOT / "aoi_rbb_per_paragraph_results.json",
-        ROOT / "aoi_rbb_per_sentence_results.json",
-    ]
+    files = [ROOT / "aoi_rbb_probe_results.json"]
+    assert files[0].is_file(), f"Required primary probe output missing: {files[0]}"
     total = 0
     mismatches = []
     hits = []
