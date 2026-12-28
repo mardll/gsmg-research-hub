@@ -71,3 +71,9 @@ A multiplicity-corrected RBB probe used HALFINNEY, THOMAS, SATOSHI, and HAROLDTH
 - each authored FFWW quartet (¶5–8, ¶93–96, ¶168–171).
 
 Each was tested with first-occurrence uppercasing alone and combined with the three authored FFWW/STNM edge flips, two joins, indices 0–5. Result: 40 selector hypotheses, 480 new derivations, no hits. The independent verifier checked 492 total derivations including the earlier Reverse-Turing probe, with zero mismatches and zero target hits. See E-RBB-015 in research/experiments.jsonl.
+
+## Sentence-scope probe — E-RBB-017
+
+The calibrated Block 2/29 operation was applied independently within the first sentence and last sentence of each clue-selected paragraph, with multiplicity preserved. Scope sets were: all chapter, Satoshi Code, non-THOASIM initials, three authored FFWW quartets, and the four F/F/W/W Finney quote paragraphs. Four identities and two mutation modes produced 80 hypotheses and 960 derivations across CRLFCRLF/LF-LF and indices 0-5. The independent oracle rechecked 1,932 total candidates across the accumulated result files with zero mismatches and zero target hits.
+
+This closes only first/last sentence scopes under the stated names and paragraph selectors. The next narrow unit suggested by “at the end of the relevant paragraphs” is the last word/final four words of clue-selected paragraphs; do not expand to arbitrary internal sentence spans.
